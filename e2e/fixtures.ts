@@ -3,7 +3,7 @@ import type { TestInfo } from '@playwright/test';
 
 // Staff fixtures for this run, created on the E2E database by the backend's E2E-only script
 // (`npm run e2e:staff-fixtures`, owner decision C2) and passed here by path only. The file holds one-time
-// links, an invitation token, a TOTP secret and recovery codes for throwaway accounts: it lives outside the
+// links, an invitation token, a reset token, TOTP secrets and recovery codes for throwaway accounts: it lives outside the
 // repositories (mode 0600), is never logged or uploaded, and global-teardown deletes it.
 export interface StaffSet {
   password: string;
@@ -11,6 +11,10 @@ export interface StaffSet {
   pending: { email: string };
   enrolled: { email: string; name: string; secret: string; recoveryCodes: string[] };
   invitation: { email: string; token: string };
+  /** Enrolled, with a 30-minute password reset token (S1.2b); its password changes during the run. */
+  reset: { email: string; name: string; token: string; secret: string; recoveryCodes: string[] };
+  /** Enrolled, for the password change journey (S1.2b); its password changes during the run. */
+  changer: { email: string; name: string; secret: string; recoveryCodes: string[] };
 }
 
 export const fixturesPath = () => process.env.E2E_STAFF_FIXTURES;

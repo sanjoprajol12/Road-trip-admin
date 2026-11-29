@@ -16,7 +16,7 @@ type ErrorBody = {
   error?: { code?: string; message?: string; requestId?: string; fields?: Record<string, string[]> };
 };
 
-async function request<T>(path: string, init: RequestInit): Promise<T> {
+async function exchange<T>(path: string, init: RequestInit): Promise<{ body: T; res: Response }> {
   let res: Response;
   try {
     res = await fetch(`/api/v1${path}`, { credentials: 'same-origin', ...init });
@@ -40,11 +40,23 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       e?.fields,
     );
   }
-  return body as T;
+  return { body: body as T, res };
 }
+
+const request = <T>(path: string, init: RequestInit) => exchange<T>(path, init).then((r) => r.body);
 
 export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { headers: { Accept: 'application/json' }, signal });
+}
+
+/**
+ * GET that also returns the server's clock (the `Date` header, whole seconds), so times from the server
+ * (session expiry) can be compared with the server's "now" even when this computer's clock is off.
+ */
+export async function apiGetTimed<T>(path: string, signal?: AbortSignal) {
+  const { body, res } = await exchange<T>(path, { headers: { Accept: 'application/json' }, signal });
+  const date = Date.parse(res.headers.get('Date') ?? '');
+  return { body, serverTime: Number.isNaN(date) ? null : date };
 }
 
 /** State-changing request. Sends the session's CSRF token (SECURITY_ARCHITECTURE, TD-09) when there is one. */

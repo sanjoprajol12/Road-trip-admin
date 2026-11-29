@@ -8,6 +8,8 @@ export const router = createBrowserRouter([
   { path: '/sign-in', lazy: () => import('../pages/sign-in/SignInPage') },
   { path: '/enrol', lazy: () => import('../pages/enrol/EnrolPage') },
   { path: '/accept-invitation', lazy: () => import('../pages/accept-invitation/AcceptInvitationPage') },
+  { path: '/forgot-password', lazy: () => import('../pages/forgot-password/ForgotPasswordPage') },
+  { path: '/reset-password', lazy: () => import('../pages/reset-password/ResetPasswordPage') },
   {
     element: (
       <RequireStaff>
@@ -16,6 +18,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { path: '/', lazy: () => import('../pages/overview/OverviewPage') },
+      { path: '/account', lazy: () => import('../pages/account/AccountPage') },
       { path: '*', lazy: () => import('../pages/not-found/NotFoundPage') },
     ],
   },

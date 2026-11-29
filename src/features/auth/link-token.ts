@@ -1,9 +1,9 @@
-// One-time link tokens (set-up links and invitations) arrive in the URL fragment, which browsers never send to
+// One-time link tokens (set-up links, invitations and password reset links) arrive in the URL fragment, which browsers never send to
 // a server (S1 acceptance B9). This module is imported first in main.tsx, before the router exists, so the
 // token is removed from the address bar (history.replaceState) before the router or anything else reads the
 // URL. It is kept only in this module variable until the page takes it, once; it is never written to
 // storage, query caches, router state or logs.
-const LINK_PATHS = new Set(['/enrol', '/accept-invitation']);
+const LINK_PATHS = new Set(['/enrol', '/accept-invitation', '/reset-password']);
 
 let held: { path: string; token: string } | null = null;
 

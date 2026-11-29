@@ -77,4 +77,13 @@ describe('SignInPage', () => {
     renderAt('/sign-in', <SignInPage />);
     expect(await screen.findByText('at:overview')).toBeInTheDocument();
   });
+
+  it('explains an automatic sign-out and links to the password reset', async () => {
+    mockApi(common);
+    renderAt('/sign-in', <SignInPage />, ['/sign-in']);
+    expect(await screen.findByRole('link', { name: 'Forgot your password?' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+  });
 });

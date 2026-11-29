@@ -2525,6 +2525,7 @@ export interface components {
                 staff: components["schemas"]["StaffSelf"] | null;
                 mfa: ("enroll" | "verify" | "verified") | null;
                 csrfToken: string | null;
+                expiresAt: components["schemas"]["StaffSessionExpiry"];
             };
         };
         StaffSelf: {
@@ -2535,6 +2536,12 @@ export interface components {
             isAdmin: boolean;
             permissions: ("overview.view" | "users.view" | "users.emails.view" | "users.invite" | "users.activate" | "users.suspend" | "users.password_reset" | "users.sessions.revoke" | "users.roles.manage" | "users.manage_staff" | "users.deletions.view" | "roles.manage" | "audit.view" | "verification.view" | "verification.decide" | "verification.decide_sensitive" | "content.destinations.manage" | "content.routes.manage" | "content.services.manage" | "places.manage" | "places.publish" | "places.review" | "contributions.moderate" | "moderation.evidence.view" | "events.view" | "events.cancel" | "guides.manage" | "guides.publish" | "media.manage" | "cms.home.edit" | "cms.home.publish" | "cms.pages.manage" | "cms.faqs.manage" | "cms.blog.manage" | "cms.team.manage" | "cms.promotions.manage" | "cms.menus.manage" | "cms.notices.manage" | "cms.content.publish" | "contact.view" | "contact.manage" | "settings.general.manage" | "settings.branding.manage" | "settings.social.manage" | "settings.seo.manage" | "settings.footer.manage" | "settings.mail.manage" | "settings.storage.manage" | "settings.maps.manage" | "settings.security.manage" | "settings.trust.manage" | "settings.registration.manage" | "settings.maintenance.manage" | "system.cache.manage")[];
         };
+        StaffSessionExpiry: {
+            /** Format: date-time */
+            idle: string;
+            /** Format: date-time */
+            absolute: string;
+        } | null;
         MfaSetup: {
             data: {
                 secret: string;
