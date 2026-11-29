@@ -1,3 +1,5 @@
+// First import, on purpose: removes one-time link tokens from the URL before the router exists (B9).
+import './app/capture-link-token';
 import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/600.css';
 import './styles/index.css';
