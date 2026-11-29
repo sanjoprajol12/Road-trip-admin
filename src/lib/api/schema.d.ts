@@ -983,7 +983,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start authenticator enrolment: a new TOTP secret (only before enrolment) */
+        /** Start authenticator enrolment: a new TOTP secret (enrolment session only) */
         post: {
             parameters: {
                 query?: never;
@@ -1009,6 +1009,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Too many attempts */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         delete?: never;
@@ -1026,7 +1033,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Finish enrolment with a code from the app; returns 10 recovery codes once */
+        /** Finish enrolment with a code from the app (enrolment session only); a new full session and 10 recovery codes, shown once */
         post: {
             parameters: {
                 query?: never;
@@ -1455,7 +1462,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Accept a staff invitation (single use, 72 hours) and choose a password (SA-3, P4) */
+        /** Accept a staff invitation (single use, 72 hours), choose a password, and get an enrolment session for MFA set-up (SA-3, P4) */
         post: {
             parameters: {
                 query?: never;
@@ -1473,18 +1480,69 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Account created; sign in and set up MFA next */
+                /** @description Account created; an enrolment session follows (set up MFA next) */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            data: {
-                                /** @constant */
-                                status: "ok";
-                            };
-                        };
+                        "application/json": components["schemas"]["StaffSessionState"];
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Too many attempts */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/enrolment/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an MFA enrolment link (single use, 15 minutes): an enrolment session that only MFA set-up accepts */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Enrolment session; set up the authenticator next */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffSessionState"];
                     };
                 };
                 /** @description Validation failed */
@@ -1929,7 +1987,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Clear a staff member’s authenticator (lost device). They enrol again at the next sign-in
+         * Clear a staff member’s authenticator (lost device), end their sessions, and email them a 15-minute set-up link (active accounts only)
          * @description Staff permission: `users.manage_staff`
          */
         post: {

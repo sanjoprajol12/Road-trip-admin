@@ -52,7 +52,8 @@ jobs:
           LOG_LEVEL=warn
           DATABASE_URL=postgres://mrn_app:ci-app-only@localhost:5442/myridenepal_e2e
           APP_URL=http://localhost:5273
-          ADMIN_URL=http://localhost:5274
+          # The origin where these browser tests serve the portal (vite preview); the API's origin check allows only it.
+          ADMIN_URL=http://localhost:4274
           IP_HMAC_SECRET=ci-only-ip-hmac-secret-0123456789abcdef
           MFA_ENCRYPTION_KEY=00000000000000000000000000000000000000000000000000000000c1c1c1c1
           SMTP_HOST=127.0.0.1
@@ -71,7 +72,17 @@ jobs:
           OPENAPI_SOURCE=api/openapi.json npm run api:types
           git diff --exit-code src/lib/api/schema.d.ts
       - name: Browser tests (API over HTTP)
-        env: { CI: 'true', E2E_API_URL: 'http://localhost:4001' }
+        env:
+          CI: 'true'
+          E2E_API_URL: 'http://localhost:4001'
+          # E2E-only staff fixtures (one-time links, test secrets): outside the checkout, mode 0600, deleted
+          # by the tests' teardown and by the step below, never uploaded as an artifact.
+          E2E_STAFF_FIXTURES: ${{ runner.temp }}/mrn-staff-fixtures.json
         run: |
           npx playwright install --with-deps chromium firefox webkit
+          # Created just before the run: set-up links last 15 minutes. Refuses any database but myridenepal_e2e.
+          (cd api && npx tsx --env-file=.env.e2e scripts/e2e-staff-fixtures.ts --out "$E2E_STAFF_FIXTURES" --sets chromium,firefox,webkit,mobile)
           npx playwright test
+      - name: Delete the staff fixtures
+        if: always()
+        run: rm -f "${{ runner.temp }}/mrn-staff-fixtures.json"
