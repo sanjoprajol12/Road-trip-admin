@@ -6,7 +6,7 @@ import { ErrorSummary } from '../../components/ErrorSummary';
 import { Field } from '../../components/Field';
 import { errorText, t } from '../../i18n/en';
 import { ApiError } from '../../lib/api/client';
-import { api, setSession } from './session';
+import { api, noteSessionEnd, setSession } from './session';
 
 // Staff sign-in (SA-1): password, then an authenticator code or a one-time recovery code (Q-27).
 // Passwords and codes stay in this component's state only, and the password is cleared after step 1.
@@ -64,6 +64,7 @@ export function SignInForms({ from }: { from: string }) {
     try {
       const body = useRecovery ? { recoveryCode: value } : { code: value.replace(/\s/g, '') };
       const s = await api.verify(body, csrf);
+      noteSessionEnd(null);
       setSession(client, s);
       navigate(from, { replace: true });
     } catch (e) {
