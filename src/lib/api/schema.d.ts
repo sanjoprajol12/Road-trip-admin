@@ -2044,59 +2044,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Roles and their permissions (admin holds every permission)
-         * @description Staff permission: `users.view`
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Roles */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["RoleList"];
-                    };
-                };
-                /** @description Not signed in */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not allowed */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/riders": {
         parameters: {
             query?: never;
@@ -2441,6 +2388,283 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The permission catalogue: every registry key, grouped by module (for the role editor)
+         * @description Staff permission: `roles.manage`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Permissions by module */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PermissionCatalogue"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Roles with their permissions and how many staff hold each (admin holds every permission)
+         * @description Staff permission: `roles.manage`
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Roles */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleList"];
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a role. Its slug comes from the name. You can only include permissions you hold (privilege escalation guard)
+         * @description Staff permission: `roles.manage`
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        permissions: ("overview.view" | "users.view" | "users.emails.view" | "users.invite" | "users.activate" | "users.suspend" | "users.password_reset" | "users.sessions.revoke" | "users.roles.manage" | "users.manage_staff" | "users.deletions.view" | "roles.manage" | "audit.view" | "verification.view" | "verification.decide" | "verification.decide_sensitive" | "content.destinations.manage" | "content.routes.manage" | "content.services.manage" | "places.manage" | "places.publish" | "places.review" | "contributions.moderate" | "moderation.evidence.view" | "events.view" | "events.cancel" | "guides.manage" | "guides.publish" | "media.manage" | "cms.home.edit" | "cms.home.publish" | "cms.pages.manage" | "cms.faqs.manage" | "cms.blog.manage" | "cms.team.manage" | "cms.promotions.manage" | "cms.menus.manage" | "cms.notices.manage" | "cms.content.publish" | "contact.view" | "contact.manage" | "settings.general.manage" | "settings.branding.manage" | "settings.social.manage" | "settings.seo.manage" | "settings.footer.manage" | "settings.mail.manage" | "settings.storage.manage" | "settings.maps.manage" | "settings.security.manage" | "settings.trust.manage" | "settings.registration.manage" | "settings.maintenance.manage" | "system.cache.manage")[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleOne"];
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a role nobody holds and no open invitation offers. Built-in roles (admin, moderator) are never deleted
+         * @description Staff permission: `roles.manage`
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @constant */
+                                status: "ok";
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Rename a role or replace its permissions (never admin). Applies at each holder’s next request; no session ends
+         * @description Staff permission: `roles.manage`
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        permissions?: ("overview.view" | "users.view" | "users.emails.view" | "users.invite" | "users.activate" | "users.suspend" | "users.password_reset" | "users.sessions.revoke" | "users.roles.manage" | "users.manage_staff" | "users.deletions.view" | "roles.manage" | "audit.view" | "verification.view" | "verification.decide" | "verification.decide_sensitive" | "content.destinations.manage" | "content.routes.manage" | "content.services.manage" | "places.manage" | "places.publish" | "places.review" | "contributions.moderate" | "moderation.evidence.view" | "events.view" | "events.cancel" | "guides.manage" | "guides.publish" | "media.manage" | "cms.home.edit" | "cms.home.publish" | "cms.pages.manage" | "cms.faqs.manage" | "cms.blog.manage" | "cms.team.manage" | "cms.promotions.manage" | "cms.menus.manage" | "cms.notices.manage" | "cms.content.publish" | "contact.view" | "contact.manage" | "settings.general.manage" | "settings.branding.manage" | "settings.social.manage" | "settings.seo.manage" | "settings.footer.manage" | "settings.mail.manage" | "settings.storage.manage" | "settings.maps.manage" | "settings.security.manage" | "settings.trust.manage" | "settings.registration.manage" | "settings.maintenance.manage" | "system.cache.manage")[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Changed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleOne"];
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2567,16 +2791,6 @@ export interface components {
                 createdAt: string;
             }[];
         };
-        RoleList: {
-            data: {
-                /** Format: uuid */
-                id: string;
-                slug: string;
-                name: string;
-                isSystem: boolean;
-                permissions: string[];
-            }[];
-        };
         RiderAdminList: {
             data: {
                 /** Format: uuid */
@@ -2614,6 +2828,28 @@ export interface components {
                 perPage: number;
                 total: number;
             };
+        };
+        PermissionCatalogue: {
+            data: {
+                /** @enum {string} */
+                module: "overview" | "users" | "roles" | "audit" | "verification" | "content" | "places" | "contributions" | "events" | "guides" | "media" | "cms" | "contact" | "settings";
+                permissions: ("overview.view" | "users.view" | "users.emails.view" | "users.invite" | "users.activate" | "users.suspend" | "users.password_reset" | "users.sessions.revoke" | "users.roles.manage" | "users.manage_staff" | "users.deletions.view" | "roles.manage" | "audit.view" | "verification.view" | "verification.decide" | "verification.decide_sensitive" | "content.destinations.manage" | "content.routes.manage" | "content.services.manage" | "places.manage" | "places.publish" | "places.review" | "contributions.moderate" | "moderation.evidence.view" | "events.view" | "events.cancel" | "guides.manage" | "guides.publish" | "media.manage" | "cms.home.edit" | "cms.home.publish" | "cms.pages.manage" | "cms.faqs.manage" | "cms.blog.manage" | "cms.team.manage" | "cms.promotions.manage" | "cms.menus.manage" | "cms.notices.manage" | "cms.content.publish" | "contact.view" | "contact.manage" | "settings.general.manage" | "settings.branding.manage" | "settings.social.manage" | "settings.seo.manage" | "settings.footer.manage" | "settings.mail.manage" | "settings.storage.manage" | "settings.maps.manage" | "settings.security.manage" | "settings.trust.manage" | "settings.registration.manage" | "settings.maintenance.manage" | "system.cache.manage")[];
+            }[];
+        };
+        RoleList: {
+            data: components["schemas"]["Role"][];
+        };
+        Role: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+            isSystem: boolean;
+            permissions: ("overview.view" | "users.view" | "users.emails.view" | "users.invite" | "users.activate" | "users.suspend" | "users.password_reset" | "users.sessions.revoke" | "users.roles.manage" | "users.manage_staff" | "users.deletions.view" | "roles.manage" | "audit.view" | "verification.view" | "verification.decide" | "verification.decide_sensitive" | "content.destinations.manage" | "content.routes.manage" | "content.services.manage" | "places.manage" | "places.publish" | "places.review" | "contributions.moderate" | "moderation.evidence.view" | "events.view" | "events.cancel" | "guides.manage" | "guides.publish" | "media.manage" | "cms.home.edit" | "cms.home.publish" | "cms.pages.manage" | "cms.faqs.manage" | "cms.blog.manage" | "cms.team.manage" | "cms.promotions.manage" | "cms.menus.manage" | "cms.notices.manage" | "cms.content.publish" | "contact.view" | "contact.manage" | "settings.general.manage" | "settings.branding.manage" | "settings.social.manage" | "settings.seo.manage" | "settings.footer.manage" | "settings.mail.manage" | "settings.storage.manage" | "settings.maps.manage" | "settings.security.manage" | "settings.trust.manage" | "settings.registration.manage" | "settings.maintenance.manage" | "system.cache.manage")[];
+            staffCount: number;
+        };
+        RoleOne: {
+            data: components["schemas"]["Role"];
         };
     };
     responses: never;

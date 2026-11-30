@@ -15,6 +15,22 @@ export interface StaffSet {
   reset: { email: string; name: string; token: string; secret: string; recoveryCodes: string[] };
   /** Enrolled, for the password change journey (S1.2b); its password changes during the run. */
   changer: { email: string; name: string; secret: string; recoveryCodes: string[] };
+  /** S1.3 (F3): an enrolled administrator, two enrolled moderators to act on, and two riders. */
+  admin: EnrolledStaff;
+  targets: [EnrolledStaff, EnrolledStaff];
+  riders: [Rider, Rider];
+}
+export interface EnrolledStaff {
+  id: string;
+  email: string;
+  name: string;
+  secret: string;
+  recoveryCodes: string[];
+}
+export interface Rider {
+  id: string;
+  email: string;
+  displayName: string;
 }
 
 export const fixturesPath = () => process.env.E2E_STAFF_FIXTURES;

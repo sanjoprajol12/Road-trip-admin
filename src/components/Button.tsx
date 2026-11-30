@@ -1,11 +1,14 @@
 import type { ButtonHTMLAttributes } from 'react';
 
-// DESIGN_SYSTEM §7: 44px high; primary (crimson, one per view), secondary (outlined ink), quiet (text).
+// DESIGN_SYSTEM §7: 44px high; primary (crimson, one per view), secondary (outlined ink), quiet (text),
+// danger (outlined danger; `dangerFilled` only for the final confirmation of a destructive action).
 // While busy the button is disabled, says what is happening, and keeps its width.
 const styles = {
   primary: 'bg-crimson text-white hover:bg-crimson-deep border border-crimson',
   secondary: 'border border-ink text-ink hover:bg-surface-subtle',
   quiet: 'text-crimson-deep underline underline-offset-4 hover:text-ink',
+  danger: 'border border-danger text-danger hover:bg-surface-subtle',
+  dangerFilled: 'border border-danger bg-danger text-white hover:bg-crimson-deep',
 } as const;
 
 export function Button({
