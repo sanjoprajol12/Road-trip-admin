@@ -18,6 +18,9 @@ export const router = createBrowserRouter([
     ),
     children: [
       { path: '/', lazy: () => import('../pages/overview/OverviewPage') },
+      { path: '/roles', lazy: () => import('../pages/roles/RolesPage') },
+      { path: '/roles/new', lazy: () => import('../pages/roles/RoleEditorPage') },
+      { path: '/roles/:id', lazy: () => import('../pages/roles/RoleEditorPage') },
       { path: '/account', lazy: () => import('../pages/account/AccountPage') },
       { path: '*', lazy: () => import('../pages/not-found/NotFoundPage') },
     ],

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { StatusPanel } from '../../components/StatusPanel';
-import { t } from '../../i18n/en';
+import { permissionLabel, t } from '../../i18n/en';
 import { useStaffSession } from '../auth/session';
 import { canSee, NAV_ITEMS, type NavItem, type Permission } from './items';
 
@@ -17,7 +17,7 @@ export function StaffNav({ items = NAV_ITEMS }: { items?: NavItem[] }) {
             <li key={to}>
               <NavLink
                 to={to}
-                end
+                end={to === '/'}
                 className={({ isActive }) =>
                   `flex min-h-11 items-center gap-3 rounded-sm border-l-2 px-3 font-semibold focus-visible:outline-marigold ${
                     isActive
@@ -45,11 +45,14 @@ export function RequirePermission({
   children: ReactNode;
 }) {
   const staff = useStaffSession().data?.staff;
-  if (staff && !canSee(staff, permission))
+  // Nothing until the session is known, so a page never asks the API for what it may not read (S1.3a).
+  // Inside the portal RequireStaff has loaded it already, so this only matters for a page rendered alone.
+  if (!staff) return null;
+  if (!canSee(staff, permission))
     return (
       <main id="main" className="max-w-[78rem] px-4 py-10 sm:px-6 lg:px-8">
         <StatusPanel kind="notice" tone="danger" title={t.permission.title}>
-          {t.permission.body(permission!)}
+          {t.permission.body(permissionLabel(permission!), permission!)}
         </StatusPanel>
       </main>
     );

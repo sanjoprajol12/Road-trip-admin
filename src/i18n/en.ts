@@ -1,6 +1,14 @@
 // Every text a staff member reads (Q-17: no hard-coded interface text; English is the default and the
 // fallback). A Nepali catalogue is added only when a human translator supplies it.
 import { ApiError } from '../lib/api/client';
+import type { components } from '../lib/api/schema';
+
+type Permission = components['schemas']['StaffSelf']['permissions'][number];
+type PermissionModule = components['schemas']['PermissionCatalogue']['data'][number]['module'];
+/** What follows a key's first segment: `users.emails.view` → `emails.view`. */
+type ActionOf<K> = K extends `${string}.${infer Rest}` ? Rest : never;
+/** First segments that are not module ids (their keys are grouped under another module). */
+type KeyPrefix = PermissionModule | 'moderation' | 'system';
 
 export const en = {
   brand: 'My Ride Nepal',
@@ -75,12 +83,154 @@ export const en = {
   nav: {
     label: 'Staff portal',
     overview: 'Overview',
+    roles: 'Roles',
     account: 'Your account',
   },
   permission: {
     title: 'You do not have access to this page',
-    body: (permission: string) =>
-      `You need the permission “${permission}” to open it. Ask an administrator if you need it.`,
+    body: (label: string, key: string) =>
+      `You need the permission “${label}” (${key}) to open it. Ask an administrator if you need it.`,
+  },
+
+  // Permission names (owner decision F2): a module name and an action word per key, composed as
+  // "Users: suspend accounts", with the key itself shown in small text. Names only, no invented descriptions.
+  permissions: {
+    modules: {
+      overview: 'Overview',
+      users: 'Users',
+      roles: 'Roles',
+      audit: 'Audit log',
+      verification: 'Verification',
+      content: 'Content',
+      places: 'Places',
+      contributions: 'Contributions',
+      moderation: 'Moderation',
+      events: 'Events',
+      guides: 'Guides',
+      media: 'Media',
+      cms: 'Website content',
+      contact: 'Contact messages',
+      settings: 'Settings',
+      system: 'System',
+    } satisfies Record<KeyPrefix, string> as Record<string, string | undefined>,
+    actions: {
+      view: 'view',
+      'emails.view': 'see email addresses',
+      invite: 'invite staff',
+      activate: 'reactivate accounts',
+      suspend: 'suspend accounts',
+      password_reset: 'send password reset links',
+      'sessions.revoke': 'sign people out everywhere',
+      'roles.manage': 'change staff roles',
+      manage_staff: 'manage staff accounts',
+      'deletions.view': 'view deletion requests',
+      manage: 'manage',
+      decide: 'decide',
+      decide_sensitive: 'decide sensitive requests',
+      'destinations.manage': 'manage destinations',
+      'routes.manage': 'manage routes',
+      'services.manage': 'manage services',
+      publish: 'publish',
+      review: 'review',
+      moderate: 'moderate',
+      'evidence.view': 'view evidence',
+      cancel: 'cancel',
+      'home.edit': 'edit the home page',
+      'home.publish': 'publish the home page',
+      'pages.manage': 'manage pages',
+      'faqs.manage': 'manage FAQs',
+      'blog.manage': 'manage the blog',
+      'team.manage': 'manage the team page',
+      'promotions.manage': 'manage promotions',
+      'menus.manage': 'manage menus',
+      'notices.manage': 'manage notices',
+      'content.publish': 'publish content',
+      'general.manage': 'general',
+      'branding.manage': 'branding',
+      'social.manage': 'social links',
+      'seo.manage': 'search engines',
+      'footer.manage': 'footer',
+      'mail.manage': 'email',
+      'storage.manage': 'storage',
+      'maps.manage': 'maps',
+      'security.manage': 'security',
+      'trust.manage': 'trust',
+      'registration.manage': 'registration',
+      'maintenance.manage': 'maintenance mode',
+      'cache.manage': 'manage the cache',
+    } satisfies Record<ActionOf<Permission>, string> as Record<string, string | undefined>,
+  },
+
+  roles: {
+    title: 'Roles',
+    intro:
+      'A role is a named set of permissions. A change applies to everyone holding the role from their next action; nobody is signed out.',
+    create: 'New role',
+    loading: 'Loading roles…',
+    name: 'Name',
+    type: 'Type',
+    permissionCount: 'Permissions',
+    staff: 'Held by',
+    actions: 'Actions',
+    builtIn: 'Built in',
+    custom: 'Custom',
+    all: (n: number) => `All ${n}`,
+    staffCount: (n: number) => (n === 1 ? '1 person' : `${n} people`),
+    edit: 'Edit',
+    editNamed: (name: string) => `Edit ${name}`,
+    delete: 'Delete',
+    deleteNamed: (name: string) => `Delete ${name}`,
+    fixed: 'Holds every permission; cannot be changed or deleted.',
+    noDeleteBuiltIn: 'Built-in roles cannot be deleted.',
+    noDeleteHeld: (n: number) =>
+      `Cannot be deleted while ${n === 1 ? '1 person holds' : `${n} people hold`} it.`,
+    notYours: 'Has permissions you do not hold, so you cannot change or delete it.',
+    empty: 'No roles yet.',
+    created: (name: string) => `Role “${name}” created.`,
+    saved: (name: string) => `Role “${name}” saved.`,
+    deleted: (name: string) => `Role “${name}” deleted.`,
+    deleteTitle: (name: string) => `Delete the role “${name}”?`,
+    deleteBody:
+      'This cannot be undone. Nobody holds this role, so nobody loses access. Its name can be used again afterwards.',
+    deleteKeep: 'Keep the role',
+    deleteConfirm: 'Delete role',
+    deleting: 'Deleting…',
+  },
+  roleEditor: {
+    createTitle: 'New role',
+    editTitle: (name: string) => `Edit role: ${name}`,
+    back: 'Back to roles',
+    loading: 'Loading the role…',
+    name: 'Role name',
+    nameHint: '2 to 60 characters, for example “Content team”. Staff see this name; it must be unique.',
+    slug: (slug: string) => `Identifier: ${slug} (it stays the same when you rename the role)`,
+    permissions: 'Permissions',
+    permissionsIntro:
+      'Choose what holders of this role may do. You can only choose permissions you hold yourself.',
+    selected: (n: number, total: number) => `${n} of ${total} selected`,
+    notHeld: 'you do not hold this permission',
+    save: 'Save role',
+    create: 'Create role',
+    saving: 'Saving…',
+    cancel: 'Cancel',
+    notFoundTitle: 'Role not found',
+    notFound: 'This role does not exist or was deleted.',
+    adminTitle: 'The administrator role cannot be changed',
+    admin: 'It always holds every permission, including permissions added later.',
+    notYoursTitle: 'You cannot change this role',
+    notYours: 'It has permissions you do not hold. Ask an administrator to change it.',
+    nameRequired: 'Enter a name for the role.',
+    nameLength: 'Use 2 to 60 characters.',
+  },
+  confirmPassword: {
+    title: 'Confirm your password',
+    body: 'For security, enter your password again to continue. You will not be asked again for 10 minutes.',
+    password: 'Your password',
+    submit: 'Confirm and continue',
+    submitting: 'Confirming…',
+    cancel: 'Cancel',
+    required: 'Enter your password.',
+    wrong: 'The password is not correct.',
   },
   idle: {
     title: 'Your session is about to end',
@@ -190,6 +340,13 @@ export const en = {
     rate_limited: 'Too many attempts. Please wait a few minutes and try again.',
     unauthenticated: 'Your sign-in took too long or has ended. Enter your password again.',
     csrf_failed: 'Your session token is out of date. Reload the page and try again.',
+    forbidden: 'You do not have permission to do this.',
+    not_found: 'This item no longer exists. Reload the page to see the current list.',
+    password_confirmation_required: 'Your password could not be confirmed. Please try again.',
+    role_built_in: 'Built-in roles cannot be deleted, and the administrator role cannot be changed.',
+    role_in_use:
+      'This role cannot be deleted: staff members hold it or an open invitation offers it. Give them other roles first, or wait until the invitation is accepted or expires.',
+    validation_failed: 'Some fields need attention.',
     generic: 'Something went wrong. Please try again.',
   } as Record<string, string>,
 } as const;
@@ -201,3 +358,14 @@ export function errorText(err: unknown): string {
   if (err instanceof ApiError) return en.errors[err.code] ?? en.errors.generic!;
   return en.errors.generic!;
 }
+
+/** "Users: suspend accounts" for `users.suspend` (owner decision F2). A key without names shows as itself. */
+export function permissionLabel(key: string): string {
+  const dot = key.indexOf('.');
+  const module = en.permissions.modules[key.slice(0, dot)];
+  const action = en.permissions.actions[key.slice(dot + 1)];
+  return dot > 0 && module && action ? `${module}: ${action}` : key;
+}
+
+/** The name of a module of the permission catalogue (GET /admin/permissions). */
+export const moduleLabel = (module: string) => en.permissions.modules[module] ?? module;

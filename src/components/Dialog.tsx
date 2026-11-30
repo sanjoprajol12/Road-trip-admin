@@ -14,7 +14,8 @@ export function Dialog({
   open: boolean;
   title: string;
   children: ReactNode;
-  actions: ReactNode;
+  /** The buttons. Leave out when the body holds a form with its own buttons. */
+  actions?: ReactNode;
   /** Called on Esc. Without it, Esc does nothing (the person must choose an action). */
   onCancel?: () => void;
 }) {
@@ -53,7 +54,7 @@ export function Dialog({
       <div id={bodyId} className="mt-3 text-muted">
         {children}
       </div>
-      <div className="mt-6 flex flex-wrap gap-3">{actions}</div>
+      {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
     </dialog>
   );
 }
