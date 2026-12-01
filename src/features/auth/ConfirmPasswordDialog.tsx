@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
@@ -22,6 +22,9 @@ export function ConfirmPasswordDialog({
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  // One id per instance: a page can hold several of these dialogs (Staff: invite, status, roles), and a fixed
+  // id tied each label to the first input in the document, not its own (found and fixed in S1.3b-P7).
+  const fieldId = `confirm-password-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
 
   const close = (then: () => void) => {
     setPassword('');
@@ -50,7 +53,7 @@ export function ConfirmPasswordDialog({
       <p>{t.confirmPassword.body}</p>
       <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-5 text-ink">
         <Field
-          id="confirm-password"
+          id={fieldId}
           type="password"
           label={t.confirmPassword.password}
           error={error}
