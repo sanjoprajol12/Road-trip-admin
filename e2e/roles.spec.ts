@@ -71,7 +71,9 @@ test('roles: create (after a password check), edit and delete a role', async ({ 
   await expect(confirm.getByText('The password is not correct.')).toBeVisible();
   await confirm.getByLabel('Your password').fill(f.password);
   await confirm.getByRole('button', { name: 'Confirm and continue' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Roles' })).toBeVisible();
+  // Password check (argon2), the retried create, the session and list reads: more than the 5 s default on a
+  // loaded machine (session 21: one mobile run still showed "Saving…" at 5 s, then passed when repeated).
+  await expect(page.getByRole('heading', { level: 1, name: 'Roles' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('status').filter({ hasText: `Role “${name}” created.` })).toBeVisible();
   expect(writes).toEqual([
     'POST /api/v1/admin/roles', // answered by the test

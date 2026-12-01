@@ -1,4 +1,4 @@
-import { KeyRound, LayoutDashboard, UserRound, type LucideIcon } from 'lucide-react';
+import { Bike, KeyRound, LayoutDashboard, ScrollText, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { t } from '../../i18n/en';
 import type { components } from '../../lib/api/schema';
 
@@ -16,7 +16,10 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: t.nav.overview, icon: LayoutDashboard },
   // S1.3a. Reading roles needs roles.manage (owner decision, 2026-11-30).
+  { to: '/staff', label: t.nav.staff, icon: Users, permission: 'users.view' }, // S1.3b-P4
+  { to: '/riders', label: t.nav.riders, icon: Bike, permission: 'users.view' }, // S1.3b-P2
   { to: '/roles', label: t.nav.roles, icon: KeyRound, permission: 'roles.manage' },
+  { to: '/audit', label: t.nav.audit, icon: ScrollText, permission: 'audit.view' }, // S1.3b-P1
   { to: '/account', label: t.nav.account, icon: UserRound },
 ];
 
