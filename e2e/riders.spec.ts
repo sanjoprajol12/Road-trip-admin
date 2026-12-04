@@ -56,7 +56,7 @@ test('riders: staff without users.emails.view see no emails, and are told why', 
   await signIn(page, f.targets[0], f.password, f.targets[0].recoveryCodes[1]);
   await page.getByRole('link', { name: 'Riders' }).click();
   await expect(page.getByRole('row', { name: new RegExp(f.riders[0].displayName) }).first()).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Email' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'Email', exact: true })).toHaveCount(0);
   await expect(page.getByText(/shown only to staff with the permission/)).toBeVisible();
   await axe(page);
   // The API itself leaves the emails out (RK-08); hiding them is not just the screen's choice.
@@ -93,7 +93,7 @@ test('rider actions: suspend with a reason, sign out everywhere, reinstate; each
   await expect(row).toContainText('Reason: E2E: suspended by the browser test');
 
   // Sign out everywhere (no reason), with Esc first: the dialog closes and focus returns to its button.
-  const signOutButton = row.getByRole('button', { name: `Sign ${target.displayName} out everywhere` });
+  const signOutButton = row.getByRole('button', { name: `Sign out everywhere: ${target.displayName}` });
   await signOutButton.click();
   await page.keyboard.press('Escape');
   await expect(signOutButton).toBeFocused();
