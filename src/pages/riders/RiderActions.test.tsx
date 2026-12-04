@@ -52,7 +52,7 @@ describe('rider actions (S1.3b-P3)', () => {
     expect(within(active).getByRole('button', { name: 'Suspend Pema Sherpa' })).toBeInTheDocument();
     expect(within(active).queryByRole('button', { name: /Reinstate/ })).toBeNull();
     expect(
-      within(active).getByRole('button', { name: 'Sign Pema Sherpa out everywhere' }),
+      within(active).getByRole('button', { name: 'Sign out everywhere: Pema Sherpa' }),
     ).toBeInTheDocument();
     const suspended = rowOf('Ram Thapa');
     expect(within(suspended).getByRole('button', { name: 'Reinstate Ram Thapa' })).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe('rider actions (S1.3b-P3)', () => {
       [`POST /admin/riders/${ACTIVE}/sessions/revoke`]: ok,
     });
     renderAt('/riders', <RidersPage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign Pema Sherpa out everywhere' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out everywhere: Pema Sherpa' }));
     const dialog = screen.getByRole('dialog', { name: 'Sign Pema Sherpa out everywhere?' });
     expect(within(dialog).queryByLabelText('Reason')).toBeNull();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Sign out everywhere' }));

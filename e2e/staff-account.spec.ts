@@ -99,7 +99,7 @@ test('password change: ends the other session, keeps this one; navigation shows 
   await signIn(other, f.changer, f.password, f.changer.recoveryCodes[0]);
 
   const nav = page.getByRole('navigation', { name: 'Staff portal' });
-  await expect(nav.getByRole('link')).toHaveText(['Overview', 'Your account']);
+  await expect(nav.getByRole('link')).toHaveText(['Overview', 'Staff', 'Riders', 'Your account']);
   await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
   await nav.getByRole('link', { name: 'Your account' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();

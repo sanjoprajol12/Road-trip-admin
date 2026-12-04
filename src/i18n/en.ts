@@ -252,7 +252,7 @@ export const en = {
     reinstate: 'Reinstate',
     reinstateNamed: (name: string) => `Reinstate ${name}`,
     signOut: 'Sign out everywhere',
-    signOutNamed: (name: string) => `Sign ${name} out everywhere`,
+    signOutNamed: (name: string) => `Sign out everywhere: ${name}`,
     deactivatedNote: 'Deactivated accounts are not changed here.',
     suspendTitle: (name: string) => `Suspend ${name}?`,
     suspendBody:

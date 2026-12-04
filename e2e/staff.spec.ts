@@ -12,13 +12,13 @@ test('staff: the list shows each fixture account with status, two-step verificat
 }, info) => {
   const f = staffSet(info);
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
-  // Recovery codes per spec for the administrator: roles TOTP+0, audit 1, riders 2 and 3, staff 4.
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[4]);
+  // Dedicated staff administrators keep this spec inside the real per-account sign-in limit.
+  await signIn(page, f.staffAdmin, f.password, f.staffAdmin.recoveryCodes[4]);
   await page.getByRole('link', { name: 'Staff', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Staff' })).toBeVisible();
 
   const rowFor = (email: string) => page.getByRole('row').filter({ hasText: email });
-  const me = rowFor(f.admin.email);
+  const me = rowFor(f.staffAdmin.email);
   await expect(me).toContainText('You');
   await expect(me).toContainText('admin');
   await expect(me.getByText('Set up', { exact: true })).toBeVisible(); // not "Not set up"
@@ -36,7 +36,7 @@ test('staff: the list shows each fixture account with status, two-step verificat
 test('staff: staff without users.view get no link and a permission page', async ({ page, browser }, info) => {
   const f = staffSet(info);
   // Make a staff member with no role at all: sign in as the administrator and give target 2 no roles.
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[5]);
+  await signIn(page, f.staffAdmin, f.password, f.staffAdmin.recoveryCodes[5]);
   const csrf = (await (await page.request.get('/api/v1/admin/auth/session')).json()).data.csrfToken;
   const res = await page.request.put(`/api/v1/admin/staff/${f.targets[1].id}/roles`, {
     headers: { 'X-CSRF-Token': csrf },
@@ -64,7 +64,7 @@ test('staff invite: send an invitation with a role; an existing staff email is r
 }, info) => {
   const f = staffSet(info);
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[6]);
+  await signIn(page, f.staffAdmin, f.password, f.staffAdmin.recoveryCodes[6]);
   await page.goto('/staff');
   await page.getByRole('button', { name: 'Invite staff' }).click();
   const dialog = page.getByRole('dialog', { name: 'Invite a staff member' });
@@ -97,7 +97,9 @@ test('staff invite: send an invitation with a role; an existing staff email is r
     slug: string;
   }[];
   const moderator = roleList.find((r) => r.slug === 'moderator')!.id;
-  const audit = await page.request.get(`/api/v1/admin/audit-logs?action=staff.invited&actorId=${f.admin.id}`);
+  const audit = await page.request.get(
+    `/api/v1/admin/audit-logs?action=staff.invited&actorId=${f.staffAdmin.id}`,
+  );
   const [latest] = (await audit.json()).data as { data: { roleIds: string[] } }[];
   expect(latest!.data.roleIds).toEqual([moderator]);
 });
@@ -107,11 +109,11 @@ test('staff status: suspend and reactivate with reasons; the last-administrator 
 }, info) => {
   const f = staffSet(info);
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[7]);
+  await signIn(page, f.staffAdmin, f.password, f.staffAdmin.recoveryCodes[7]);
   await page.goto('/staff');
   const target = f.targets[1]; // no roles since the permission-page test above
   const row = page.getByRole('row').filter({ hasText: target.email });
-  await expect(page.getByRole('row').filter({ hasText: f.admin.email })).toContainText(
+  await expect(page.getByRole('row').filter({ hasText: f.staffAdmin.email })).toContainText(
     'You cannot change your own account here.',
   );
 
@@ -167,7 +169,7 @@ test('staff status: suspend and reactivate with reasons; the last-administrator 
 
   // The real effect: both changes audited with their reasons, newest first.
   const audit = await page.request.get(
-    `/api/v1/admin/audit-logs?subjectType=staff_account&subjectId=${target.id}&actorId=${f.admin.id}`,
+    `/api/v1/admin/audit-logs?subjectType=staff_account&subjectId=${target.id}&actorId=${f.staffAdmin.id}`,
   );
   const entries = ((await audit.json()).data as { action: string; data: { reason?: string } }[]).filter((e) =>
     ['staff.suspended', 'staff.reactivated', 'staff.deactivated'].includes(e.action),
@@ -181,10 +183,17 @@ test('staff roles: give and remove a role; the change is audited and nothing cha
 }, info) => {
   const f = staffSet(info);
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[8]);
+  await signIn(page, f.staffActionsAdmin, f.password, f.staffActionsAdmin.recoveryCodes[8]);
   await page.goto('/staff');
-  // targets[1] has no roles (since the permission-page test); targets[0] stays untouched for the other files.
+  // Prepare the target independently of the permission-page test.
   const target = f.targets[1];
+  const csrf = (await (await page.request.get('/api/v1/admin/auth/session')).json()).data.csrfToken;
+  const prepared = await page.request.put(`/api/v1/admin/staff/${target.id}/roles`, {
+    headers: { 'X-CSRF-Token': csrf },
+    data: { roleIds: [] },
+  });
+  expect(prepared.status()).toBe(200);
+  await page.reload();
   const row = page.getByRole('row').filter({ hasText: target.email });
   await expect(row).toContainText('No roles');
 
@@ -223,7 +232,7 @@ test('staff roles: give and remove a role; the change is audited and nothing cha
 
   // The real effect: both changes audited with before and after.
   const audit = await page.request.get(
-    `/api/v1/admin/audit-logs?action=staff.roles_changed&subjectId=${target.id}&actorId=${f.admin.id}`,
+    `/api/v1/admin/audit-logs?action=staff.roles_changed&subjectId=${target.id}&actorId=${f.staffActionsAdmin.id}`,
   );
   const entries = ((await audit.json()).data as { data: { before: string[]; after: string[] } }[]).slice(
     0,
@@ -240,8 +249,7 @@ test('staff actions: sign out everywhere, send a reset link, reset two-step veri
 }, info) => {
   const f = staffSet(info);
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
-  // The administrator's last recovery code (0–9 are now all used by the specs; see the S1.3b-P8 report).
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[9]);
+  await signIn(page, f.staffActionsAdmin, f.password, f.staffActionsAdmin.recoveryCodes[9]);
   await page.goto('/staff');
   // targets[1] is used only in this file; this test runs last in it, because it resets their authenticator.
   const target = f.targets[1];
@@ -265,7 +273,7 @@ test('staff actions: sign out everywhere, send a reset link, reset two-step veri
 
   // The real effect, by this administrator, newest first.
   const audit = await page.request.get(
-    `/api/v1/admin/audit-logs?subjectType=staff_account&subjectId=${target.id}&actorId=${f.admin.id}`,
+    `/api/v1/admin/audit-logs?subjectType=staff_account&subjectId=${target.id}&actorId=${f.staffActionsAdmin.id}`,
   );
   const actions = ((await audit.json()).data as { action: string }[]).map((e) => e.action);
   expect(actions.slice(0, 4)).toEqual([

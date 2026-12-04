@@ -17,6 +17,8 @@ export interface StaffSet {
   changer: { email: string; name: string; secret: string; recoveryCodes: string[] };
   /** S1.3 (F3): an enrolled administrator, two enrolled moderators to act on, and two riders. */
   admin: EnrolledStaff;
+  staffAdmin: EnrolledStaff;
+  staffActionsAdmin: EnrolledStaff;
   targets: [EnrolledStaff, EnrolledStaff];
   riders: [Rider, Rider];
 }
