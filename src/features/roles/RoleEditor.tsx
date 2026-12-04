@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { Field } from '../../components/Field';
+import { pressingButton } from '../../components/press';
 import { StatusPanel } from '../../components/StatusPanel';
 import { ConfirmationCancelled, useCsrf, useRecentPassword } from '../auth/RecentPassword';
 import { refreshSession, useStaffSession } from '../auth/session';
@@ -193,6 +194,7 @@ function RoleForm({
               if (!nameError(e.target.value)) setErrors((x) => ({ ...x, name: undefined }));
             }}
             onBlur={(e) => {
+              if (pressingButton()) return; // F-1: the submit checks it instead
               const err = nameError(e.target.value);
               if (err) setErrors((x) => ({ ...x, name: err }));
             }}

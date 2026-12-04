@@ -876,6 +876,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         trace?: never;

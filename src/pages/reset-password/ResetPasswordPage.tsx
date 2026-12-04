@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { Field } from '../../components/Field';
+import { pressingButton } from '../../components/press';
 import { StatusPanel } from '../../components/StatusPanel';
 import { hasLinkToken, takeLinkToken } from '../../features/auth/link-token';
 import { api } from '../../features/auth/session';
@@ -109,7 +110,12 @@ export function Component() {
               setPassword(e.target.value);
               if (!passwordError(e.target.value)) setError(undefined); // typing clears; blur only adds
             }}
-            onBlur={() => password && passwordError(password) && setError(passwordError(password))}
+            onBlur={() =>
+              !pressingButton() && // F-1: the submit checks it instead
+              password &&
+              passwordError(password) &&
+              setError(passwordError(password))
+            }
             autoComplete="new-password"
             maxLength={128}
           />
