@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { Field } from '../../components/Field';
+import { pressingButton } from '../../components/press';
 import { StatusPanel } from '../../components/StatusPanel';
 import { EnrolmentSteps } from '../../features/auth/EnrolmentSteps';
 import { hasLinkToken, takeLinkToken } from '../../features/auth/link-token';
@@ -124,7 +125,12 @@ export function Component() {
               setName(e.target.value);
               if (!nameError(e.target.value)) setErrors((x) => ({ ...x, name: undefined }));
             }}
-            onBlur={() => name && nameError(name) && setErrors((x) => ({ ...x, name: nameError(name) }))}
+            onBlur={() =>
+              !pressingButton() && // F-1: the submit checks it instead
+              name &&
+              nameError(name) &&
+              setErrors((x) => ({ ...x, name: nameError(name) }))
+            }
             autoComplete="name"
             maxLength={80}
           />
@@ -140,6 +146,7 @@ export function Component() {
               if (!passwordError(e.target.value)) setErrors((x) => ({ ...x, password: undefined }));
             }}
             onBlur={() =>
+              !pressingButton() && // F-1: the submit checks it instead
               password &&
               passwordError(password) &&
               setErrors((x) => ({ ...x, password: passwordError(password) }))
