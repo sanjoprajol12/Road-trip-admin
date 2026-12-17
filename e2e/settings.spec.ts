@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+import { staffSet } from './fixtures';
+import { axe, fits, signIn } from './helpers';
+
+test.use({ trace: 'off', video: 'off', screenshot: 'off' });
+
+test('settings validates the site name and saves general settings', async ({ page }, info) => {
+  const f = staffSet(info);
+  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[4]);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const general = page.getByRole('region', { name: 'General' });
+  const name = general.getByLabel('Site name');
+  const save = general.getByRole('button', { name: 'Save changes' });
+  await expect(name).toHaveValue(/.+/);
+  await fits(page);
+  await axe(page);
+
+  // Browser projects share one site. Exercise the real PUT while preserving its current name.
+  const original = await name.inputValue();
+  await name.clear();
+  await save.click();
+  await expect(page.getByText('Please correct the following:')).toBeVisible();
+  await name.fill(original);
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith('/api/v1/admin/settings/general') && r.request().method() === 'PUT',
+  );
+  await save.click();
+  expect((await saved).ok()).toBe(true);
+  await expect(general.getByText('Saved.')).toBeVisible();
+  await page.reload();
+  await expect(name).toHaveValue(original);
+});
+
+// Opt in only with a dedicated E2E API and the public preview running. This switch is site-wide.
+test('maintenance closes the public site, allows a signed preview and reopens', async ({
+  page,
+  context,
+}, info) => {
+  test.skip(
+    !process.env.E2E_MAINTENANCE || info.project.name !== 'chromium',
+    'Requires exclusive E2E database access',
+  );
+  const f = staffSet(info);
+  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[5]);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const section = page.getByRole('region', { name: 'Maintenance mode' });
+  const reopen = section.getByRole('button', { name: 'Reopen site' });
+  await section.getByRole('checkbox').check();
+  const visitor = await context.newPage();
+  try {
+    await section.getByRole('button', { name: 'Close site for maintenance' }).click();
+    await expect(reopen).toBeVisible();
+    await visitor.goto('http://localhost:4273/');
+    await expect(visitor.getByRole('heading', { name: 'We’re updating the site' })).toBeVisible();
+    await section.getByRole('button', { name: 'Create preview link' }).click();
+    const opened = context.waitForEvent('page');
+    await section.getByRole('link', { name: 'Open read-only preview' }).click();
+    const preview = await opened;
+    await expect(preview.getByText('Maintenance preview. Changes are disabled.')).toBeVisible();
+    expect(new URL(preview.url()).hash).toBe('');
+    await expect(preview.getByRole('heading', { name: 'Service status' })).toBeVisible();
+  } finally {
+    await reopen.click();
+    await expect(section.getByRole('checkbox')).toBeVisible();
+  }
+  await visitor.getByRole('button', { name: 'Try again' }).click();
+  await expect(visitor.getByRole('heading', { name: 'Service status' })).toBeVisible();
+});

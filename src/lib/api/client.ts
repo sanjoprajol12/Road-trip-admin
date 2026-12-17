@@ -75,3 +75,9 @@ export function apiSend<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
+
+export function apiUpload<T>(path:string,body:FormData,csrf:string|null){
+ const headers:Record<string,string>={Accept:'application/json'};
+ if(csrf)headers['X-CSRF-Token']=csrf;
+ return request<T>(path,{method:'POST',headers,body});
+}

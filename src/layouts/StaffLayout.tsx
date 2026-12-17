@@ -6,6 +6,7 @@ import { IdleWarning } from '../features/auth/IdleWarning';
 import { api, noteSessionEnd, setSession, signedOut, useStaffSession } from '../features/auth/session';
 import { StaffNav } from '../features/nav/nav';
 import { t } from '../i18n/en';
+import { previewNav, previewSection } from '../preview/entry';
 
 // Staff portal shell (DESIGN_SYSTEM §11): dark sidebar, content on a subtle neutral surface. Rendered only
 // inside RequireStaff, so a verified staff session exists. Navigation is filtered by permission (S1.2b) and the
@@ -40,6 +41,14 @@ export function StaffLayout() {
           <p className="mt-1 text-xs font-semibold tracking-[0.06em] text-marigold uppercase">{t.portal}</p>
         </div>
         <StaffNav />
+        {previewSection && (
+          <div className="flex flex-col gap-2 border-t border-ink pt-4">
+            <p className="px-3 text-xs font-semibold tracking-[0.06em] text-marigold uppercase">
+              {previewSection}
+            </p>
+            <StaffNav items={previewNav} label={previewSection} />
+          </div>
+        )}
         {staff && (
           <div className="flex flex-col gap-3 md:mt-auto">
             <p className="text-sm text-night-muted">{t.signedInAs(staff.name)}</p>

@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { RequireStaff } from '../features/auth/RequireStaff';
 import { StaffLayout } from '../layouts/StaffLayout';
+import { previewRoutes } from '../preview/entry';
 
 // Pages are lazy-loaded per route. Signed-out pages sit outside the staff layout; everything else needs a
 // verified staff session (RequireStaff, navigation only: the API authorises every request itself).
@@ -24,7 +25,11 @@ export const router = createBrowserRouter([
       { path: '/staff', lazy: () => import('../pages/staff/StaffPage') },
       { path: '/riders', lazy: () => import('../pages/riders/RidersPage') },
       { path: '/audit', lazy: () => import('../pages/audit/AuditPage') },
+      { path: '/destinations', lazy: () => import('../pages/destinations/DestinationsPage') },
+      { path: '/verification', lazy: () => import('../pages/verification/VerificationPage') },
+      { path: '/settings', lazy: () => import('../pages/settings/SettingsPage') },
       { path: '/account', lazy: () => import('../pages/account/AccountPage') },
+      ...previewRoutes,
       { path: '*', lazy: () => import('../pages/not-found/NotFoundPage') },
     ],
   },
