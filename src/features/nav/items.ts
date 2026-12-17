@@ -1,4 +1,17 @@
-import { Bike, KeyRound, LayoutDashboard, ScrollText, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { destinations } from '../../i18n/destinations';
+import { MapPin } from 'lucide-react';
+import { claims } from '../../i18n/claims';
+import { BadgeCheck } from 'lucide-react';
+import {
+  Bike,
+  KeyRound,
+  LayoutDashboard,
+  ScrollText,
+  Settings,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { t } from '../../i18n/en';
 import type { components } from '../../lib/api/schema';
 
@@ -10,7 +23,8 @@ export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  permission?: Permission;
+  /** One permission, or several of which any one is enough. */
+  permission?: Permission | Permission[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -20,9 +34,26 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/riders', label: t.nav.riders, icon: Bike, permission: 'users.view' }, // S1.3b-P2
   { to: '/roles', label: t.nav.roles, icon: KeyRound, permission: 'roles.manage' },
   { to: '/audit', label: t.nav.audit, icon: ScrollText, permission: 'audit.view' }, // S1.3b-P1
+  { to: '/destinations', label: destinations.title, icon: MapPin, permission: 'content.destinations.manage' },
+  { to: '/verification', label: claims.title, icon: BadgeCheck, permission: 'verification.view' },
+  {
+    to: '/settings',
+    label: t.nav.settings,
+    icon: Settings,
+    permission: [
+      'settings.general.manage',
+      'settings.registration.manage',
+      'settings.maintenance.manage',
+      'system.cache.manage',
+      'settings.storage.manage',
+      'media.manage',
+    ],
+  },
   { to: '/account', label: t.nav.account, icon: UserRound },
 ];
 
-/** Administrators see everything; others see items whose permission they hold, and items without one. */
-export const canSee = (staff: Pick<Staff, 'isAdmin' | 'permissions'>, permission?: Permission) =>
-  !permission || staff.isAdmin || staff.permissions.includes(permission);
+/** Administrators see everything; others see items whose permission (any one of a list) they hold. */
+export const canSee = (
+  staff: Pick<Staff, 'isAdmin' | 'permissions'>,
+  permission?: Permission | Permission[],
+) => !permission || staff.isAdmin || [permission].flat().some((p) => staff.permissions.includes(p));

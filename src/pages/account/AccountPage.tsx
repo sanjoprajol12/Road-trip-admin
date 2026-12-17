@@ -1,3 +1,4 @@
+import { RiderLink } from './RiderLink';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../components/Button';
@@ -107,6 +108,7 @@ export function Component() {
           </p>
         </form>
       </section>
+      <RiderLink />
     </main>
   );
 }
