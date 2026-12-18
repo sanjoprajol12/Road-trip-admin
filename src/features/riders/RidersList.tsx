@@ -127,32 +127,37 @@ function Results({
   ];
   return (
     <>
-      <table className="w-full border-collapse bg-page text-left" aria-busy={riders.isFetching || undefined}>
-        <caption className="sr-only">{t.riders.title}</caption>
-        <thead className="hidden md:table-header-group">
-          <tr className="border-b border-line-strong">
-            {headers.map((h) => (
-              <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
-                {h}
-              </th>
+      <div className="min-w-0 overflow-x-auto">
+        <table
+          className="w-full border-collapse bg-page text-left"
+          aria-busy={riders.isFetching || undefined}
+        >
+          <caption className="sr-only">{t.riders.title}</caption>
+          <thead className="hidden md:table-header-group">
+            <tr className="border-b border-line-strong">
+              {headers.map((h) => (
+                <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((r) => (
+              <Row
+                key={r.id}
+                rider={r}
+                showEmail={showEmail}
+                actions={
+                  showActions ? (
+                    <RowActions rider={r} allowed={allowed} onAction={(action) => onAction(r, action)} />
+                  ) : null
+                }
+              />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((r) => (
-            <Row
-              key={r.id}
-              rider={r}
-              showEmail={showEmail}
-              actions={
-                showActions ? (
-                  <RowActions rider={r} allowed={allowed} onAction={(action) => onAction(r, action)} />
-                ) : null
-              }
-            />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
       <Pagination
         page={meta.page}
         perPage={PER_PAGE}

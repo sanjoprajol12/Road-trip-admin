@@ -76,23 +76,25 @@ function Results({ query, log }: { query: AuditQuery; log: ReturnType<typeof use
   }
   return (
     <>
-      <table className="w-full border-collapse bg-page text-left" aria-busy={log.isFetching || undefined}>
-        <caption className="sr-only">{t.audit.title}</caption>
-        <thead className="hidden md:table-header-group">
-          <tr className="border-b border-line-strong">
-            {[t.audit.time, t.audit.action, t.audit.subject, t.audit.actor, t.audit.details].map((h) => (
-              <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
-                {h}
-              </th>
+      <div className="min-w-0 overflow-x-auto">
+        <table className="w-full border-collapse bg-page text-left" aria-busy={log.isFetching || undefined}>
+          <caption className="sr-only">{t.audit.title}</caption>
+          <thead className="hidden md:table-header-group">
+            <tr className="border-b border-line-strong">
+              {[t.audit.time, t.audit.action, t.audit.subject, t.audit.actor, t.audit.details].map((h) => (
+                <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((e) => (
+              <Row key={e.id} entry={e} query={query} />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((e) => (
-            <Row key={e.id} entry={e} query={query} />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
       <Pagination
         page={meta.page}
         perPage={PER_PAGE}

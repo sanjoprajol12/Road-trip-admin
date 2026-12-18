@@ -58,6 +58,11 @@ export function Events() {
             {v.private && s.private}
           </p>
           <p>{v.description}</p>
+          {v.route && (
+            <p>
+              {s.eventRoute} · {v.route.name}
+            </p>
+          )}
           <p>{v.announcement}</p>
           {staff && canSee(staff, 'events.cancel') && !['completed', 'cancelled'].includes(v.status) && (
             <details>

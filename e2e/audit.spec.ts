@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { staffSet } from './fixtures';
-import { axe, fits, signIn } from './helpers';
+import { axe, fits, signIn, openMoreNavigation } from './helpers';
 
 // S1.3b-P1 against the real API over HTTP: the audit log screen. The administrator makes a real audited
 // change (a role, created and deleted through the API with the page's own session), then finds it with the
@@ -26,6 +26,7 @@ test('audit log: find a real change with filters in the URL, page through, clear
   expect(created.status()).toBe(201);
   const role = (await created.json()).data as { id: string; slug: string };
 
+  await openMoreNavigation(page);
   await page.getByRole('link', { name: 'Audit log' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Audit log' })).toBeVisible();

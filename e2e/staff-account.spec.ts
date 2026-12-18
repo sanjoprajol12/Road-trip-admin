@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { staffSet } from './fixtures';
-import { axe, fits, ORIGIN, sessionState, signIn, watch } from './helpers';
+import { axe, fits, ORIGIN, sessionState, signIn, watch, openMoreNavigation } from './helpers';
 
 // S1.2b against the real API over HTTP: forgot and reset password, password change, the session time-limit
 // warning, permission-filtered navigation. Reset links follow the B9 rules, like set-up links.
@@ -98,12 +98,15 @@ test('password change: ends the other session, keeps this one; navigation shows 
   const other = await (await browser.newContext()).newPage();
   await signIn(other, f.changer, f.password, f.changer.recoveryCodes[0]);
 
-  const nav = page.getByRole('navigation', { name: 'Staff portal' });
-  await expect(nav.getByRole('link')).toHaveText(['Overview', 'Staff', 'Riders', 'Your account']);
-  await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
-  await nav.getByRole('link', { name: 'Your account' }).click();
+  const top = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(top.getByRole('link')).toHaveText(['Overview']);
+  await expect(top.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+  await openMoreNavigation(page);
+  const sidebar = page.getByRole('navigation', { name: 'Staff portal' });
+  await expect(sidebar.getByRole('link')).toHaveText(['Staff', 'Riders']);
+  await page.getByRole('button', { name: f.changer.name, exact: true }).click();
+  await page.getByRole('link', { name: 'Account security' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Your account' })).toHaveAttribute('aria-current', 'page');
   await fits(page);
   await axe(page);
 

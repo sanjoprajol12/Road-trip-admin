@@ -33,7 +33,10 @@ export function StatusPanel(
     );
   if (props.kind === 'error')
     return (
-      <div role="alert" className="flex flex-col gap-3 border-l-2 border-danger py-1 pl-4">
+      <div
+        role="alert"
+        className="flex flex-col gap-3 rounded-sm border-l-4 border-danger bg-[#fff1ef] p-4 text-ink"
+      >
         <p className="flex items-start gap-2">
           <CircleAlert
             aria-hidden="true"
@@ -56,7 +59,7 @@ export function StatusPanel(
   return (
     <div
       role={props.tone === 'danger' ? 'alert' : 'status'}
-      className={`border-l-2 py-1 pl-4 ${props.tone === 'danger' ? 'border-danger' : 'border-line-strong'}`}
+      className={`rounded-sm border-l-4 p-4 text-ink ${props.tone === 'danger' ? 'border-danger bg-[#fff1ef]' : 'border-crimson bg-crimson-wash'}`}
     >
       <h2 className="text-lg font-semibold">{props.title}</h2>
       <div className="mt-1 text-muted">{props.children}</div>

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { staffSet } from './fixtures';
-import { axe, fits, signIn } from './helpers';
+import { axe, fits, signIn, openMoreNavigation } from './helpers';
 
 // S1.3b-P4 against the real API over HTTP: the staff list (unpaginated, F8). Actions arrive in P5–P8.
 
@@ -14,6 +14,7 @@ test('staff: the list shows each fixture account with status, two-step verificat
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
   // Dedicated staff administrators keep this spec inside the real per-account sign-in limit.
   await signIn(page, f.staffAdmin, f.password, f.staffAdmin.recoveryCodes[4]);
+  await openMoreNavigation(page);
   await page.getByRole('link', { name: 'Staff', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Staff' })).toBeVisible();
 

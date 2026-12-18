@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { staffSet } from './fixtures';
-import { axe, fits, signIn } from './helpers';
+import { axe, fits, signIn, openMoreNavigation } from './helpers';
 
 // S1.3b-P2 against the real API over HTTP: the riders list. The fixture riders (F3) are the newest riders in
 // the E2E database, so they are on the first page. Read-only: rider actions are S1.3b-P3.
@@ -16,6 +16,7 @@ test('riders: an administrator sees riders with emails, filters by status in the
   // Recovery codes per spec, so no two sign-ins of one account reuse a code: roles TOTP+0, audit 1, riders 2.
   await signIn(page, f.admin, f.password, f.admin.recoveryCodes[2]);
 
+  await openMoreNavigation(page);
   await page.getByRole('link', { name: 'Riders' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Riders' })).toBeVisible();
   const [one] = f.riders;
@@ -54,6 +55,7 @@ test('riders: staff without users.emails.view see no emails, and are told why', 
   });
   // A moderator: users.view, no users.emails.view. Roles uses TOTP, audit recovery code 0; this one code 1.
   await signIn(page, f.targets[0], f.password, f.targets[0].recoveryCodes[1]);
+  await openMoreNavigation(page);
   await page.getByRole('link', { name: 'Riders' }).click();
   await expect(page.getByRole('row', { name: new RegExp(f.riders[0].displayName) }).first()).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Email', exact: true })).toHaveCount(0);
