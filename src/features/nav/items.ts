@@ -1,3 +1,9 @@
+import { content } from '../../i18n/content';
+import { BookOpen, Inbox } from 'lucide-react';
+import { travel } from '../../i18n/travel';
+import { Compass, CalendarDays } from 'lucide-react';
+import { roads } from '../../i18n/roads';
+import { Route, TriangleAlert, MapPinned } from 'lucide-react';
 import { destinations } from '../../i18n/destinations';
 import { MapPin } from 'lucide-react';
 import { claims } from '../../i18n/claims';
@@ -34,6 +40,26 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/riders', label: t.nav.riders, icon: Bike, permission: 'users.view' }, // S1.3b-P2
   { to: '/roles', label: t.nav.roles, icon: KeyRound, permission: 'roles.manage' },
   { to: '/audit', label: t.nav.audit, icon: ScrollText, permission: 'audit.view' }, // S1.3b-P1
+  {
+    to: '/publishing',
+    label: content.title,
+    icon: BookOpen,
+    permission: [
+      'cms.home.edit',
+      'cms.pages.manage',
+      'cms.notices.manage',
+      'cms.faqs.manage',
+      'cms.blog.manage',
+      'cms.team.manage',
+      'guides.manage',
+    ],
+  },
+  { to: '/contact', label: content.inbox, icon: Inbox, permission: 'contact.view' },
+  { to: '/places', label: travel.places, icon: Compass, permission: 'places.review' },
+  { to: '/events', label: travel.events, icon: CalendarDays, permission: 'events.view' },
+  { to: '/routes', label: roads.title, icon: Route, permission: 'content.routes.manage' },
+  { to: '/services', label: roads.services, icon: MapPinned, permission: 'content.services.manage' },
+  { to: '/road-reports', label: roads.reports, icon: TriangleAlert, permission: 'contributions.moderate' },
   { to: '/destinations', label: destinations.title, icon: MapPin, permission: 'content.destinations.manage' },
   { to: '/verification', label: claims.title, icon: BadgeCheck, permission: 'verification.view' },
   {

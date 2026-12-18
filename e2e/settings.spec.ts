@@ -7,6 +7,20 @@ test.use({ trace: 'off', video: 'off', screenshot: 'off' });
 test('settings validates the site name and saves general settings', async ({ page }, info) => {
   const f = staffSet(info);
   await signIn(page, f.admin, f.password, f.admin.recoveryCodes[4]);
+  await expect(page.getByRole('link', { name: /Pending road reports/ })).toHaveAttribute(
+    'href',
+    '/road-reports',
+  );
+  await expect(page.getByRole('link', { name: /New contact messages/ })).toBeVisible();
+  await fits(page);
+  await axe(page);
+  await expect(page.getByText(/Published ride experiences/)).toBeVisible();
+  await page.getByRole('link', { name: 'Routes', exact: true }).click();
+  await page.getByText('Recommendation weights', { exact: true }).click();
+  await expect(page.getByText(/Total weight · 100%/)).toBeVisible();
+  await page.getByLabel('Time available (%)').fill('101');
+  await expect(page.getByRole('button', { name: 'Publish weights' })).toBeDisabled();
+  await fits(page);
   await page.getByRole('link', { name: 'Settings' }).click();
   const general = page.getByRole('region', { name: 'General' });
   const name = general.getByLabel('Site name');
