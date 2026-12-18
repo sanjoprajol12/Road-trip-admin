@@ -545,7 +545,22 @@ export const en = {
 
   overview: {
     title: 'Overview',
-    intro: 'You are signed in to the staff portal. Staff tools arrive in the next stages.',
+    intro: 'Choose a queue to review its latest items.',
+    refresh: 'Refresh counts',
+    loading: 'Loading queue counts…',
+    empty: 'No review queues assigned.',
+    metrics: {
+      reports: 'Pending road reports',
+      serviceNotes: 'Service observations awaiting review',
+      flagged: 'Flagged observations',
+      previous: 'Road reports in the preceding 7 days',
+      experiences: 'Published ride experiences',
+      received: 'Road reports submitted in 7 days',
+      claims: 'Pending verification',
+      places: 'Suggested places',
+      media: 'Images awaiting approval',
+      messages: 'New contact messages',
+    },
   },
   notFound: {
     title: 'Page not found',
