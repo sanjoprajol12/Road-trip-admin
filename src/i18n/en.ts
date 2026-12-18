@@ -11,6 +11,8 @@ type ActionOf<K> = K extends `${string}.${infer Rest}` ? Rest : never;
 type KeyPrefix = PermissionModule | 'moderation' | 'system';
 
 export const en = {
+  reveal: 'Show password',
+  conceal: 'Hide password',
   brand: 'My Ride Nepal',
   portal: 'Staff portal',
   skipToContent: 'Skip to content',
@@ -69,6 +71,7 @@ export const en = {
     again: 'Ask for a new link',
   },
   account: {
+    security: 'Account security',
     title: 'Your account',
     passwordTitle: 'Change your password',
     passwordIntro:
@@ -82,6 +85,8 @@ export const en = {
   },
   nav: {
     label: 'Staff portal',
+    menu: 'More',
+    top: 'Main navigation',
     overview: 'Overview',
     roles: 'Roles',
     audit: 'Audit log',
@@ -621,6 +626,30 @@ export const en = {
     saved: 'Saved.',
     general: {
       title: 'General',
+      appearance: {
+        title: 'Site colors',
+        heading: 'Site appearance',
+        advanced: 'Customize individual colors',
+        inherit: 'Use automatic color',
+        automatic: 'Automatic',
+        hero: 'Homepage banner',
+        button: 'Primary button',
+        alternate: 'Secondary button',
+        background: 'Page background',
+        surface: 'Cards and panels',
+        field: 'Text fields',
+        focus: 'Field focus',
+        text: 'Body text',
+        sample: 'Sample text',
+        save: 'Save colors',
+        help: 'Applies to the rider site and staff portal after saving. Shades adjust for readable text. Open pages refresh within a minute.',
+        primary: 'Primary',
+        secondary: 'Secondary',
+        navigation: 'Navigation',
+        footer: 'Footer',
+        preview: 'Color preview',
+        reset: 'Restore default colors',
+      },
       intro: 'The site name, description and public contact details. Leave a contact field empty to hide it.',
       optional: 'Optional.',
       contactHint: 'Optional. Shown publicly: use an organisation contact, never a personal one.',

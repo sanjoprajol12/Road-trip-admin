@@ -3,23 +3,24 @@
 @theme {
   --color-*: initial;
   --color-page: #ffffff;
-  --color-surface-subtle: #f5f6f7;
-  --color-surface-sunken: #eceef0;
-  --color-line: #e1e4e8;
-  --color-line-strong: #7b8189;
-  --color-ink: #16181b;
-  --color-muted: #575c63;
-  --color-night: #121417;
-  --color-night-text: #ecedef;
-  --color-night-muted: #a4a9b0;
-  --color-crimson: #a3202e;
-  --color-crimson-deep: #861a26;
-  --color-crimson-wash: #f8e8e7;
-  --color-marigold: #e2a32c;
-  --color-success: #2f6b3d;
-  --color-warning: #8a5a00;
-  --color-danger: #b42318;
-  --color-info: #2a5b8c;
+  --color-surface-subtle: #f3f6f8;
+  --color-surface-sunken: #e7eef2;
+  --color-line: #d7e1e7;
+  --color-line-strong: #788d9b;
+  --color-ink: #183346;
+  --color-muted: #506476;
+  --color-night: #0c2536;
+  --color-night-text: #f1f8fb;
+  --color-night-muted: #baceda;
+  /* Existing utility names remain compatible with the preview galleries. */
+  --color-crimson: #00726b;
+  --color-crimson-deep: #005b56;
+  --color-crimson-wash: #def4ef;
+  --color-marigold: #ffc565;
+  --color-success: #196442;
+  --color-warning: #805000;
+  --color-danger: #b2262c;
+  --color-info: #1c598a;
   --color-white: #ffffff;
 
   --font-*: initial;
@@ -27,9 +28,9 @@
   --font-display: 'Barlow', ui-sans-serif, system-ui, sans-serif;
 
   --radius-*: initial;
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
 
   --shadow-*: initial;
-  --shadow-overlay: 0 8px 24px rgb(18 20 23 / 0.12), 0 1px 2px rgb(18 20 23 / 0.08);
+  --shadow-overlay: 0 20px 60px rgb(12 37 54 / 0.16), 0 2px 6px rgb(12 37 54 / 0.06);
 }

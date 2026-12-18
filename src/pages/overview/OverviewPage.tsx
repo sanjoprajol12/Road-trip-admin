@@ -1,3 +1,4 @@
+import { MetricValue } from './MetricValue';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { Button } from '../../components/Button';
@@ -17,7 +18,7 @@ const links = {
   experiences: '/road-reports',
   claims: '/verification',
   places: '/places',
-  media: '/settings',
+  media: '/settings/media',
   messages: '/contact',
 };
 type Metric = keyof typeof links;
@@ -35,9 +36,11 @@ export function Component() {
   });
   const keys = (Object.keys(links) as Metric[]).filter((k) => q.data?.[k] !== undefined);
   return (
-    <main id="main" className="max-w-[78rem] px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="text-[2rem] leading-tight font-semibold">{s.title}</h1>
-      {staff && <p className="mt-3 font-semibold">{t.signedInAs(staff.name)}</p>}
+    <main id="main" className="overview-page px-4 py-10 sm:px-6 lg:px-8">
+      <div className="overview-banner">
+        <h1 className="text-[2rem] leading-tight font-semibold">{s.title}</h1>
+        {staff && <p className="mt-3 font-semibold">{t.signedInAs(staff.name)}</p>}
+      </div>
       {allowed && (
         <>
           {q.isPending ? (
@@ -46,23 +49,28 @@ export function Component() {
             <StatusPanel kind="error" error={q.error} onRetry={() => void q.refetch()} />
           ) : (
             <>
-              <div className="my-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="my-4 flex flex-wrap items-center justify-between gap-3">
                 <p>{keys.length ? s.intro : s.empty}</p>
                 <Button variant="secondary" disabled={q.isFetching} onClick={() => void q.refetch()}>
                   {s.refresh}
                 </Button>
               </div>
-              <div aria-live="polite" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                aria-live="polite"
+                className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]"
+              >
                 {keys.map((k) =>
                   ['previous', 'received', 'experiences'].includes(k) ? (
-                    <div key={k} className="rounded-md border border-line p-5">
-                      <span className="block text-3xl font-bold tabular-nums">{q.data[k]}</span>
-                      {s.metrics[k]}
+                    <div key={k} className="rounded-md border border-line p-3 sm:p-4">
+                      <MetricValue metric={k} value={q.data[k]} />
                     </div>
                   ) : (
-                    <Link key={k} to={links[k]} className="rounded-md border border-line p-5 hover:underline">
-                      <span className="block text-3xl font-bold tabular-nums">{q.data[k]}</span>
-                      {s.metrics[k]}
+                    <Link
+                      key={k}
+                      to={links[k]}
+                      className="rounded-md border border-line p-3 sm:p-4 hover:underline"
+                    >
+                      <MetricValue metric={k} value={q.data[k]} linked />
                     </Link>
                   ),
                 )}

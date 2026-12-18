@@ -162,6 +162,48 @@ test('sign-in with a code and with a recovery code; sign-out; the guard', async 
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
   await fits(page);
+  const profile = page.getByRole('button', { name: f.enrolled.name, exact: true });
+  await profile.click();
+  await expect(page.getByRole('link', { name: 'Account security' })).toHaveAttribute('href', '/account');
+  const profileMenu = page.locator('#staff-account-links');
+  const menuFits = () => profileMenu.evaluate((menu) => menu.scrollWidth <= menu.clientWidth);
+  await expect.poll(menuFits).toBe(true);
+  const identity = profileMenu.getByText(f.enrolled.name, { exact: true });
+  const appearance = profileMenu.getByRole('group', { name: 'Appearance' });
+  const nameBox = await identity.boundingBox();
+  const appearanceBox = await appearance.boundingBox();
+  expect(appearanceBox!.y).toBeGreaterThan(nameBox!.y + nameBox!.height);
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
+  await expect(page.getByRole('banner')).toHaveCSS('background-color', 'rgb(22, 39, 51)');
+  await fits(page);
+  await axe(page);
+  await page.route('**/api/v1/site', async (route) => {
+    const response = await route.fetch();
+    const site = await response.json();
+    site.data.appearance = {
+      primary: '#126f65',
+      secondary: '#ffc565',
+      navigation: '#0c2536',
+      footer: '#0c2536',
+      surface: '#24203c',
+      background: '#16132b',
+      text: '#fff2bc',
+      field: '#231b32',
+    };
+    await route.fulfill({ response, json: site });
+  });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
+  await expect(page.getByRole('banner')).toHaveCSS('background-color', 'rgb(36, 32, 60)');
+  await expect(page.getByRole('banner')).toHaveCSS('color', 'rgb(255, 242, 188)');
+  await profile.click();
+  await page.getByRole('button', { name: 'Light', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'light');
+  await profile.press('Escape');
+  await expect(profile).toBeFocused();
+  await expect(profile).toHaveAttribute('aria-expanded', 'false');
+  await profile.click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(`${ORIGIN}/sign-in`);
   expect((await sessionState(page)).staff).toBeNull();

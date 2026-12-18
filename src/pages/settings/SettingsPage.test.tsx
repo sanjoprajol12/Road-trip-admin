@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Permission } from '../../features/nav/items';
@@ -35,6 +35,36 @@ const GENERAL = {
 };
 
 describe('SettingsPage (S2 settings)', () => {
+  it('saves colors on their own page and keeps the latest stored details', async () => {
+    let current = GENERAL;
+    const calls = mockApi({
+      'GET /admin/auth/session': session(['settings.general.manage']),
+      'GET /admin/settings/general': () => json(200, { data: current }),
+      'PUT /admin/settings/general': (body) => json(200, { data: body }),
+    });
+    renderAt('/settings/:section?', <SettingsPage />, ['/settings']);
+    await screen.findByRole('region', { name: 'General' });
+    expect(screen.queryByRole('region', { name: 'Public website' })).toBeNull();
+    const appearanceTab = screen.getByRole('link', { name: 'Site appearance' });
+    expect(appearanceTab).toHaveAttribute('href', '/settings/appearance');
+    await userEvent.click(appearanceTab);
+    await screen.findByRole('region', { name: 'Site appearance' });
+    expect(appearanceTab).toHaveAttribute('aria-current', 'page');
+    current = { ...GENERAL, name: 'Updated elsewhere' };
+    const primary = screen.getByLabelText('Primary');
+    fireEvent.change(primary, { target: { value: '#432163' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Save colors' }));
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Site name')).toBeNull();
+    expect(calls.find((c) => c.key === 'PUT /admin/settings/general')?.body).toMatchObject({
+      ...current,
+      appearance: { primary: '#432163' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Restore default colors' }));
+    expect(primary).toHaveValue('#00726b');
+    expect(calls.filter((c) => c.key.startsWith('PUT'))).toHaveLength(1);
+  });
+
   it('saves general settings with empty optional fields as null, sending the CSRF token', async () => {
     const calls = mockApi({
       'GET /admin/auth/session': session([], true),
@@ -122,7 +152,7 @@ it('requires confirmation, creates a preview and reopens with maintenance permis
   expect(await screen.findByRole('link', { name: 'Open read-only preview' })).toHaveAttribute('href', url);
   await userEvent.click(screen.getByRole('button', { name: 'Reopen site' }));
   expect(await screen.findByRole('checkbox')).not.toBeChecked();
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Open read-only preview' })).toBeNull();
   expect(calls.filter((c) => c.key.startsWith('PUT')).map((c) => c.body)).toEqual([
     { enabled: true },
     { enabled: false },

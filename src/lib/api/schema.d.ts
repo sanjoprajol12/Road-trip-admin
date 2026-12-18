@@ -3081,6 +3081,36 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
+                        front?: {
+                            images?: {
+                                [key: string]: string;
+                            };
+                            labels?: {
+                                [key: string]: string;
+                            };
+                            copy?: {
+                                [key: string]: string;
+                            };
+                            links?: {
+                                [key: string]: "destinations" | "routes" | "places" | "events" | "library";
+                            };
+                            hidden?: ("status" | "contact" | "shortcuts" | "primary" | "secondary" | "banner" | "accountImage" | "footer" | "blocks" | "placesCard" | "eventsCard" | "libraryCard")[];
+                            navigation?: ("destinations" | "routes" | "places" | "events" | "library")[];
+                        };
+                        appearance?: {
+                            primary: string;
+                            secondary: string;
+                            navigation: string;
+                            footer: string;
+                            hero?: string;
+                            button?: string;
+                            alternate?: string;
+                            background?: string;
+                            surface?: string;
+                            field?: string;
+                            focus?: string;
+                            text?: string;
+                        };
                         name: string;
                         tagline: string | null;
                         description: string | null;
@@ -5659,6 +5689,8 @@ export interface paths {
                         capacity: number;
                         private: boolean;
                         approval: boolean;
+                        /** Format: uuid */
+                        routeId?: string;
                     };
                 };
             };
@@ -5763,6 +5795,76 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/events/{id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or remove the route attached to an event */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        routeId: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -8394,6 +8496,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/inbox-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read inbox delivery preferences */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description In-app review outcomes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["InboxPreferences"];
+                        };
+                    };
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Choose which future flag outcomes reach your inbox */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["InboxPreferences"];
+                };
+            };
+            responses: {
+                /** @description In-app review outcomes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["InboxPreferences"];
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/road-reports/{id}/photos": {
         parameters: {
             query?: never;
@@ -8866,6 +9053,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
                     destination?: string;
                     difficulty?: "easy" | "moderate" | "demanding";
                     province?: string;
@@ -9074,6 +9262,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    q?: string;
                     destination?: string;
                     difficulty?: "easy" | "moderate" | "demanding";
                     province?: string;
@@ -10766,6 +10955,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        InboxPreferences: {
+            roadFlags: boolean;
+            serviceFlags: boolean;
+        };
         RankingRules: {
             version: number;
             weights: {
@@ -10988,6 +11181,36 @@ export interface components {
         };
         SiteSettings: {
             data: {
+                front?: {
+                    images?: {
+                        [key: string]: string;
+                    };
+                    labels?: {
+                        [key: string]: string;
+                    };
+                    copy?: {
+                        [key: string]: string;
+                    };
+                    links?: {
+                        [key: string]: "destinations" | "routes" | "places" | "events" | "library";
+                    };
+                    hidden?: ("status" | "contact" | "shortcuts" | "primary" | "secondary" | "banner" | "accountImage" | "footer" | "blocks" | "placesCard" | "eventsCard" | "libraryCard")[];
+                    navigation?: ("destinations" | "routes" | "places" | "events" | "library")[];
+                };
+                appearance?: {
+                    primary: string;
+                    secondary: string;
+                    navigation: string;
+                    footer: string;
+                    hero?: string;
+                    button?: string;
+                    alternate?: string;
+                    background?: string;
+                    surface?: string;
+                    field?: string;
+                    focus?: string;
+                    text?: string;
+                };
                 name: string;
                 tagline: string | null;
                 description: string | null;
@@ -10999,6 +11222,12 @@ export interface components {
                 timeZone: string;
                 /** @enum {string} */
                 dateFormat: "day-month-year" | "year-month-day";
+                frontMedia?: {
+                    /** Format: uuid */
+                    id: string;
+                    alt: string;
+                    credit: string | null;
+                }[];
                 maintenance: boolean;
                 preview: boolean;
                 registrationOpen: boolean;
@@ -11018,6 +11247,36 @@ export interface components {
         };
         GeneralSettings: {
             data: {
+                front?: {
+                    images?: {
+                        [key: string]: string;
+                    };
+                    labels?: {
+                        [key: string]: string;
+                    };
+                    copy?: {
+                        [key: string]: string;
+                    };
+                    links?: {
+                        [key: string]: "destinations" | "routes" | "places" | "events" | "library";
+                    };
+                    hidden?: ("status" | "contact" | "shortcuts" | "primary" | "secondary" | "banner" | "accountImage" | "footer" | "blocks" | "placesCard" | "eventsCard" | "libraryCard")[];
+                    navigation?: ("destinations" | "routes" | "places" | "events" | "library")[];
+                };
+                appearance?: {
+                    primary: string;
+                    secondary: string;
+                    navigation: string;
+                    footer: string;
+                    hero?: string;
+                    button?: string;
+                    alternate?: string;
+                    background?: string;
+                    surface?: string;
+                    field?: string;
+                    focus?: string;
+                    text?: string;
+                };
                 name: string;
                 tagline: string | null;
                 description: string | null;
@@ -11086,6 +11345,10 @@ export interface components {
             capacity: number;
             private: boolean;
             approval: boolean;
+            route: {
+                slug: string;
+                name: string;
+            } | null;
             /** Format: uuid */
             id: string;
             /** @enum {string} */

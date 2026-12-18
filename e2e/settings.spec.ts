@@ -15,7 +15,19 @@ test('settings validates the site name and saves general settings', async ({ pag
   await fits(page);
   await axe(page);
   await expect(page.getByText(/Published ride experiences/)).toBeVisible();
-  await page.getByRole('link', { name: 'Routes', exact: true }).click();
+  const more = page.getByRole('button', { name: 'More', exact: true });
+  const routes = page.getByRole('link', { name: 'Routes', exact: true });
+  await expect(
+    page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Settings' }),
+  ).toBeVisible();
+  if (await more.isVisible()) {
+    await expect(routes).toBeHidden();
+    await more.click();
+    await expect(routes).toBeVisible();
+    await fits(page);
+  }
+  await routes.click();
+  if (await more.isVisible()) await expect(more).toHaveAttribute('aria-expanded', 'false');
   await page.getByText('Recommendation weights', { exact: true }).click();
   await expect(page.getByText(/Total weight · 100%/)).toBeVisible();
   await page.getByLabel('Time available (%)').fill('101');
@@ -41,8 +53,36 @@ test('settings validates the site name and saves general settings', async ({ pag
   await save.click();
   expect((await saved).ok()).toBe(true);
   await expect(general.getByText('Saved.')).toBeVisible();
+  await page.getByRole('link', { name: 'Site appearance', exact: true }).click();
+  const appearance = page.getByRole('region', { name: 'Site appearance' });
+  const saveColors = appearance.getByRole('button', { name: 'Save colors' });
+  const primary = appearance.getByLabel('Primary', { exact: true });
+  const before = await primary.inputValue();
+  const next = before === '#582680' ? '#134966' : '#582680';
+  await primary.fill(next);
+  await appearance.getByText('Customize individual colors').click();
+  const hero = appearance.getByLabel('Homepage banner', { exact: true });
+  const originalHero = await hero.inputValue();
+  const automatic =
+    (await appearance.getByRole('button', { name: /automatic color.*Homepage banner/ }).count()) === 0;
+  await hero.fill('#151623');
+  await fits(page);
+  await expect(primary).toHaveValue(next);
+  await saveColors.click();
+  await expect(appearance.getByText('Saved.')).toBeVisible();
   await page.reload();
-  await expect(name).toHaveValue(original);
+  try {
+    await expect(primary).toHaveValue(next);
+    await expect(page.locator('html')).toHaveCSS('--hero-bg', '#151623');
+    await expect(page.locator('html')).toHaveCSS('--color-crimson', next);
+  } finally {
+    await primary.fill(before);
+    await appearance.getByText('Customize individual colors').click();
+    if (automatic) await appearance.getByRole('button', { name: /automatic color.*Homepage banner/ }).click();
+    else await hero.fill(originalHero);
+    await saveColors.click();
+    await expect(appearance.getByText('Saved.')).toBeVisible();
+  }
 });
 
 // Opt in only with a dedicated E2E API and the public preview running. This switch is site-wide.
@@ -57,6 +97,7 @@ test('maintenance closes the public site, allows a signed preview and reopens', 
   const f = staffSet(info);
   await signIn(page, f.admin, f.password, f.admin.recoveryCodes[5]);
   await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Maintenance mode', exact: true }).click();
   const section = page.getByRole('region', { name: 'Maintenance mode' });
   const reopen = section.getByRole('button', { name: 'Reopen site' });
   await section.getByRole('checkbox').check();

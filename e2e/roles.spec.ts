@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { staffSet } from './fixtures';
-import { axe, fits, signIn } from './helpers';
+import { axe, fits, signIn, openMoreNavigation } from './helpers';
 
 // S1.3a against the real API over HTTP: the Roles screen (create, edit, delete), the recent-password dialog,
 // and the permission-filtered entry point. Every request reaches the real API except one, noted below.
@@ -24,6 +24,7 @@ test('roles: create (after a password check), edit and delete a role', async ({ 
   const writes = rolesWrites(page);
   await signIn(page, f.admin, f.password);
 
+  await openMoreNavigation(page);
   await page.getByRole('link', { name: 'Roles' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Roles' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Roles' })).toBeVisible();
@@ -154,6 +155,7 @@ test('roles: staff without roles.manage get no link and a permission page, and t
     if (new URL(r.url()).pathname.startsWith('/api/v1/admin/roles')) asked.push(r.url());
   });
   await signIn(page, f.targets[0], f.password); // a moderator: users.view, no roles.manage
+  await openMoreNavigation(page);
   await expect(page.getByRole('navigation', { name: 'Staff portal' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Roles' })).toHaveCount(0);
   await page.goto('/roles');

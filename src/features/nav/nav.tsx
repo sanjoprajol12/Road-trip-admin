@@ -5,28 +5,38 @@ import { permissionLabel, t } from '../../i18n/en';
 import { useStaffSession } from '../auth/session';
 import { canSee, NAV_ITEMS, type NavItem, type Permission } from './items';
 
-export function StaffNav({ items = NAV_ITEMS, label = t.nav.label }: { items?: NavItem[]; label?: string }) {
+export function StaffNav({
+  items = NAV_ITEMS,
+  label = t.nav.label,
+  horizontal = false,
+}: {
+  items?: NavItem[];
+  label?: string;
+  horizontal?: boolean;
+}) {
   const staff = useStaffSession().data?.staff;
   if (!staff) return null;
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-col gap-1">
+      <ul className={horizontal ? 'flex flex-wrap gap-1' : 'grid grid-cols-2 gap-1 md:grid-cols-1'}>
         {items
           .filter((item) => canSee(staff, item.permission))
           .map(({ to, label, icon: Icon }) => (
-            <li key={to}>
+            <li key={to} className="min-w-0">
               <NavLink
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `flex min-h-11 items-center gap-3 rounded-sm border-l-2 px-3 font-semibold focus-visible:outline-marigold ${
-                    isActive
-                      ? 'border-crimson bg-ink text-night-text'
-                      : 'border-transparent text-night-muted hover:bg-ink hover:text-night-text'
-                  }`
+                  horizontal
+                    ? `flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold ${isActive ? 'bg-crimson-wash text-crimson-deep' : 'text-ink hover:bg-surface-subtle'}`
+                    : `flex min-h-11 items-center gap-2 wrap-anywhere text-sm rounded-sm border-l-2 px-3 font-semibold focus-visible:outline-marigold ${
+                        isActive
+                          ? 'border-marigold bg-white/15 text-white'
+                          : 'border-transparent text-night-muted hover:bg-white/10 hover:text-night-text'
+                      }`
                 }
               >
-                <Icon aria-hidden="true" size={20} strokeWidth={1.75} />
+                <Icon aria-hidden="true" size={17} className="shrink-0" strokeWidth={1.75} />
                 {label}
               </NavLink>
             </li>

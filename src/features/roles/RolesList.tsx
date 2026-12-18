@@ -67,33 +67,35 @@ export function RolesList() {
             {t.roles.intro}
           </StatusPanel>
         ) : (
-          <table className="w-full border-collapse bg-page text-left">
-            <caption className="sr-only">{t.roles.title}</caption>
-            <thead className="hidden md:table-header-group">
-              <tr className="border-b border-line-strong">
-                {[t.roles.name, t.roles.type, t.roles.permissionCount, t.roles.staff, t.roles.actions].map(
-                  (h) => (
-                    <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
-                      {h}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {roles.data.map((role) => (
-                <RoleRow
-                  key={role.id}
-                  role={role}
-                  manageable={!!staff && canManage(staff, role)}
-                  onDelete={() => {
-                    setStatus('');
-                    setTarget(role);
-                  }}
-                />
-              ))}
-            </tbody>
-          </table>
+          <div className="min-w-0 overflow-x-auto">
+            <table className="w-full border-collapse bg-page text-left">
+              <caption className="sr-only">{t.roles.title}</caption>
+              <thead className="hidden md:table-header-group">
+                <tr className="border-b border-line-strong">
+                  {[t.roles.name, t.roles.type, t.roles.permissionCount, t.roles.staff, t.roles.actions].map(
+                    (h) => (
+                      <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
+                        {h}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {roles.data.map((role) => (
+                  <RoleRow
+                    key={role.id}
+                    role={role}
+                    manageable={!!staff && canManage(staff, role)}
+                    onDelete={() => {
+                      setStatus('');
+                      setTarget(role);
+                    }}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

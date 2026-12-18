@@ -25,6 +25,7 @@ export const useRegistrationSettings = () =>
   });
 
 export const settingsApi = {
+  readGeneral: () => apiGet<{ data: GeneralSettings }>('/admin/settings/general').then((r) => r.data),
   saveGeneral: (body: GeneralSettings, csrf: string | null) =>
     apiSend<{ data: GeneralSettings }>('PUT', '/admin/settings/general', body, csrf).then((r) => r.data),
   saveRegistration: (body: RegistrationSettings, csrf: string | null) =>

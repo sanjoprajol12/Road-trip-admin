@@ -34,7 +34,7 @@ export const router = createBrowserRouter([
       { path: '/road-reports', lazy: () => import('../pages/roads/ModerationPage') },
       { path: '/destinations', lazy: () => import('../pages/destinations/DestinationsPage') },
       { path: '/verification', lazy: () => import('../pages/verification/VerificationPage') },
-      { path: '/settings', lazy: () => import('../pages/settings/SettingsPage') },
+      { path: '/settings/:section?', lazy: () => import('../pages/settings/SettingsPage') },
       { path: '/account', lazy: () => import('../pages/account/AccountPage') },
       ...previewRoutes,
       { path: '*', lazy: () => import('../pages/not-found/NotFoundPage') },

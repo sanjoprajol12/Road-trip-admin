@@ -99,71 +99,73 @@ export function StaffTable() {
             {staff && missingRoleList(staff) && (
               <p className="mt-1 text-sm text-muted">{t.staff.rolesNeedManage}</p>
             )}
-            <table className="mt-3 w-full border-collapse bg-page text-left">
-              <caption className="sr-only">{t.staff.title}</caption>
-              <thead className="hidden md:table-header-group">
-                <tr className="border-b border-line-strong">
-                  {[
-                    t.staff.name,
-                    t.staff.email,
-                    t.staff.status,
-                    t.staff.mfa,
-                    t.staff.roles,
-                    t.staff.joined,
-                    ...(showActions ? [t.staff.actions] : []),
-                  ].map((h) => (
-                    <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {list.data.map((s) => (
-                  <Row
-                    key={s.id}
-                    member={s}
-                    isMe={s.id === me}
-                    actions={
-                      !showActions ? null : s.id === me ? (
-                        <span className="text-sm text-muted">{t.staff.yourself}</span>
-                      ) : (
-                        <span className="flex flex-wrap gap-2">
-                          <StatusButtons
-                            member={s}
-                            choices={statusChoices(staff!, s)}
-                            onChoose={(next) => {
-                              setStatus('');
-                              setTarget({ member: s, status: next });
-                            }}
-                          />
-                          <MoreButtons
-                            member={s}
-                            choices={moreChoices(staff!, s)}
-                            onChoose={(action) => {
-                              setStatus('');
-                              setMore({ member: s, action });
-                            }}
-                          />
-                          {canRoles && (
-                            <Button
-                              variant="secondary"
-                              aria-label={t.staff.changeRolesNamed(s.name)}
-                              onClick={() => {
+            <div className="min-w-0 overflow-x-auto">
+              <table className="mt-3 w-full border-collapse bg-page text-left">
+                <caption className="sr-only">{t.staff.title}</caption>
+                <thead className="hidden md:table-header-group">
+                  <tr className="border-b border-line-strong">
+                    {[
+                      t.staff.name,
+                      t.staff.email,
+                      t.staff.status,
+                      t.staff.mfa,
+                      t.staff.roles,
+                      t.staff.joined,
+                      ...(showActions ? [t.staff.actions] : []),
+                    ].map((h) => (
+                      <th key={h} scope="col" className="sticky top-0 bg-page px-3 py-3 font-semibold">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.data.map((s) => (
+                    <Row
+                      key={s.id}
+                      member={s}
+                      isMe={s.id === me}
+                      actions={
+                        !showActions ? null : s.id === me ? (
+                          <span className="text-sm text-muted">{t.staff.yourself}</span>
+                        ) : (
+                          <span className="flex flex-wrap gap-2">
+                            <StatusButtons
+                              member={s}
+                              choices={statusChoices(staff!, s)}
+                              onChoose={(next) => {
                                 setStatus('');
-                                setRolesFor(s);
+                                setTarget({ member: s, status: next });
                               }}
-                            >
-                              {t.staff.changeRoles}
-                            </Button>
-                          )}
-                        </span>
-                      )
-                    }
-                  />
-                ))}
-              </tbody>
-            </table>
+                            />
+                            <MoreButtons
+                              member={s}
+                              choices={moreChoices(staff!, s)}
+                              onChoose={(action) => {
+                                setStatus('');
+                                setMore({ member: s, action });
+                              }}
+                            />
+                            {canRoles && (
+                              <Button
+                                variant="secondary"
+                                aria-label={t.staff.changeRolesNamed(s.name)}
+                                onClick={() => {
+                                  setStatus('');
+                                  setRolesFor(s);
+                                }}
+                              >
+                                {t.staff.changeRoles}
+                              </Button>
+                            )}
+                          </span>
+                        )
+                      }
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
       </div>

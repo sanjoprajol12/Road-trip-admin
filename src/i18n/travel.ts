@@ -1,4 +1,5 @@
 export const travel = {
+  eventRoute: 'Ride route',
   places: 'Places',
   suggest: 'Suggest a place',
   submitted: 'Submitted for review.',
