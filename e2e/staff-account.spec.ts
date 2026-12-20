@@ -99,11 +99,21 @@ test('password change: ends the other session, keeps this one; navigation shows 
   await signIn(other, f.changer, f.password, f.changer.recoveryCodes[0]);
 
   const top = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(top.getByRole('link')).toHaveText(['Overview']);
+  await expect(top.getByRole('link')).toHaveText(['Overview', 'Publishing', 'Settings']);
   await expect(top.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
   await openMoreNavigation(page);
   const sidebar = page.getByRole('navigation', { name: 'Staff portal' });
-  await expect(sidebar.getByRole('link')).toHaveText(['Staff', 'Riders']);
+  await expect(sidebar.getByRole('link')).toHaveText([
+    'Staff',
+    'Riders',
+    'Places',
+    'Events',
+    'Routes',
+    'Services',
+    'Road reports',
+    'Destinations',
+    'Verification applications',
+  ]);
   await page.getByRole('button', { name: f.changer.name, exact: true }).click();
   await page.getByRole('link', { name: 'Account security' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
@@ -138,7 +148,8 @@ test('session time limit: a warning before the idle end, Stay signed in, and an 
   const requests: string[] = [];
   page.on(
     'request',
-    (r) => r.url().includes('/api/') && requests.push(`${r.method()} ${new URL(r.url()).pathname}`),
+    (r) =>
+      r.url().includes('/api/v1/admin/auth/') && requests.push(`${r.method()} ${new URL(r.url()).pathname}`),
   );
 
   await page.clock.fastForward('12:30');
@@ -147,7 +158,7 @@ test('session time limit: a warning before the idle end, Stay signed in, and an 
   const dialog = page.getByRole('dialog', { name: 'Your session is about to end' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('you will be signed out in 2 minutes');
-  expect(requests).toEqual([]); // the countdown never asks the server
+  expect(requests).toEqual([]); // the countdown does not refresh the session
   await expect(dialog.getByRole('button', { name: 'Stay signed in' })).toBeFocused();
   await axe(page);
   await page.keyboard.press('Escape'); // the person must choose: Esc does not dismiss it

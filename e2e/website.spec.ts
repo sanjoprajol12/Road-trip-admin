@@ -7,7 +7,7 @@ test('publish a homepage image and text to the rider site', async ({ page, brows
   test.skip(process.env.E2E_WEBSITE !== '1', 'Needs both previews, an isolated database and serial workers.');
   test.setTimeout(60000);
   const f = staffSet(info);
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[6]);
+  await signIn(page, f.siteAdmin, f.password, f.siteAdmin.recoveryCodes[4]);
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('link', { name: 'Media library', exact: true }).click();
   const library = page.getByRole('region', { name: 'Media library' });

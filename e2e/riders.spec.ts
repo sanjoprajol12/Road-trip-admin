@@ -71,7 +71,7 @@ test('rider actions: suspend with a reason, sign out everywhere, reinstate; each
 }, info) => {
   const f = staffSet(info);
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[3]);
+  await signIn(page, f.staffActionsAdmin, f.password, f.staffActionsAdmin.recoveryCodes[1]);
   const target = f.riders[1]; // riders[0] stays active for the list tests
   await page.goto('/riders');
   const row = page

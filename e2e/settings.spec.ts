@@ -6,7 +6,7 @@ test.use({ trace: 'off', video: 'off', screenshot: 'off' });
 
 test('settings validates the site name and saves general settings', async ({ page }, info) => {
   const f = staffSet(info);
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[4]);
+  await signIn(page, f.siteAdmin, f.password, f.siteAdmin.recoveryCodes[0]);
   await expect(page.getByRole('link', { name: /Pending road reports/ })).toHaveAttribute(
     'href',
     '/road-reports',
@@ -95,7 +95,7 @@ test('maintenance closes the public site, allows a signed preview and reopens', 
     'Requires exclusive E2E database access',
   );
   const f = staffSet(info);
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[5]);
+  await signIn(page, f.siteAdmin, f.password, f.siteAdmin.recoveryCodes[1]);
   await page.getByRole('link', { name: 'Settings' }).click();
   await page.getByRole('link', { name: 'Maintenance mode', exact: true }).click();
   const section = page.getByRole('region', { name: 'Maintenance mode' });
@@ -129,7 +129,7 @@ test('staff can close and reopen public rider registration', async ({ page, cont
     'Requires exclusive E2E database access and the rider preview',
   );
   const f = staffSet(info);
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[8]);
+  await signIn(page, f.siteAdmin, f.password, f.siteAdmin.recoveryCodes[2]);
   await page.getByRole('link', { name: 'Settings' }).click();
   await page.getByRole('link', { name: 'Rider registration', exact: true }).click();
   const section = page.getByRole('region', { name: 'Rider registration' });

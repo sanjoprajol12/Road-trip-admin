@@ -13,7 +13,7 @@ test('staff publish a sourced destination and riders find it in the directory', 
   );
   const f = staffSet(info);
   const slug = 'e2e-' + info.project.name + '-' + Date.now();
-  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[6]);
+  await signIn(page, f.siteAdmin, f.password, f.siteAdmin.recoveryCodes[3]);
   await openMoreNavigation(page);
   await page.getByRole('link', { name: 'Destinations', exact: true }).click();
   await page.getByRole('button', { name: 'New destination' }).click();
