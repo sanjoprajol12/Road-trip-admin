@@ -9,7 +9,7 @@ export default async function globalSetup() {
   } catch (err) {
     throw new Error(
       `E2E needs the API at ${apiUrl} (set E2E_API_URL to change it): ${(err as Error).message}. ` +
-        'Start it in the backend project with `npm run build && npm run start:e2e`.',
+        'Start it in the backend project with `npm run build && ADMIN_URL=http://localhost:4274 npm run start:e2e`.',
       { cause: err },
     );
   }

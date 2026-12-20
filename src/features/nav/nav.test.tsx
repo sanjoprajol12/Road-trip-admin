@@ -51,7 +51,8 @@ describe('permission-filtered navigation (S1.2b, E5)', () => {
       </RequirePermission>,
     );
     expect(await screen.findByText('You do not have access to this page')).toBeInTheDocument();
-    expect(screen.getByText(/You need the permission “audit.view”/)).toBeInTheDocument();
+    // Named by the text catalogue, with the key (S1.3a, F2).
+    expect(screen.getByText(/You need the permission “Audit log: view” \(audit.view\)/)).toBeInTheDocument();
     expect(screen.queryByText('audit page')).toBeNull();
   });
 });

@@ -1,0 +1,455 @@
+/* Native controls also appear outside the typed form components. */
+:root {
+  --control-shadow: 0 1px 2px rgb(13 44 60 / 6%);
+  --panel-shadow: 0 4px 16px rgb(20 51 71 / 5%), 0 1px 2px rgb(20 51 71 / 4%);
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--field-focus, var(--color-crimson)) 14%, transparent);
+}
+body {
+  background: var(--color-surface-subtle);
+}
+::selection {
+  color: white;
+  background: var(--color-crimson-deep);
+}
+:where(h1, h2, h3, h4, legend) {
+  text-wrap: balance;
+}
+:where(main) :is(h1, h2, h3).font-display,
+main h1 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.032em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+main :where(h2, h3) {
+  letter-spacing: -0.015em;
+}
+main :where(p, li, dd) {
+  text-wrap: pretty;
+}
+:where(a, button, summary, input, select, textarea) {
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+:where(button, summary, select, label:has(input:is([type='radio'], [type='checkbox']))) {
+  cursor: pointer;
+}
+:where(button, input, textarea, select):disabled {
+  cursor: not-allowed;
+}
+:where(main, dialog) :where(label, legend) {
+  font-weight: 600;
+}
+:where(fieldset, form, label, form > div) {
+  min-width: 0;
+}
+:is(
+  input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='color'],
+    [type='hidden'],
+    [type='submit'],
+    [type='button']
+  ),
+  select,
+  textarea
+) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--color-ink);
+  background-color: var(--field-bg, var(--color-page));
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.68rem 0.875rem;
+  box-shadow: var(--control-shadow);
+}
+:is(input, textarea)::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+textarea:not([rows]) {
+  min-height: 7rem;
+  resize: vertical;
+}
+input[type='file'] {
+  padding: 0.35rem 0.6rem;
+}
+input[type='file']::file-selector-button {
+  border: none;
+  background: var(--color-crimson-wash);
+  color: var(--color-crimson-deep);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.4rem 0.75rem;
+  margin-right: 0.75rem;
+  border-radius: 6px;
+}
+select:not([multiple], [size]) {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23354f61' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  background-position: right 0.8rem center;
+  background-repeat: no-repeat;
+}
+input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--color-crimson);
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  vertical-align: middle;
+  cursor: pointer;
+}
+:is(input, select, textarea):not(:disabled):hover {
+  border-color: var(--field-focus, var(--color-crimson));
+}
+:is(input, select, textarea):not([type='radio'], [type='checkbox'], [type='range']):focus {
+  border-color: var(--field-focus, var(--color-crimson));
+  box-shadow: var(--focus-ring);
+  outline: 1px solid var(--field-focus, var(--color-crimson));
+  outline-offset: 0;
+}
+:is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  background-color: #fff9f8;
+}
+:is(input, select, textarea):disabled {
+  color: var(--color-muted);
+  background-color: var(--color-surface-sunken);
+  box-shadow: none;
+}
+.field-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.field-control input {
+  width: 100%;
+}
+.field-control.has-icon input {
+  padding-left: 2.75rem;
+}
+.field-control.has-toggle input {
+  padding-right: 3.1rem;
+}
+.field-control > svg {
+  position: absolute;
+  left: 0.88rem;
+  pointer-events: none;
+  color: var(--color-muted);
+}
+.field-control:focus-within > svg {
+  color: var(--color-crimson);
+}
+.field-toggle {
+  position: absolute;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+.field-toggle:hover {
+  background: var(--color-crimson-wash);
+  color: var(--color-crimson-deep);
+}
+:is(button, a).bg-crimson,
+button.bg-danger,
+.action-button {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.25;
+  padding-block: 0.7rem;
+  overflow-wrap: anywhere;
+}
+:is(button, a).bg-crimson,
+button.bg-danger {
+  box-shadow: 0 2px 4px rgb(10 50 60 / 14%);
+}
+:is(button, a).bg-crimson {
+  background-color: var(--button-bg, var(--color-crimson));
+  border-color: var(--button-bg, var(--color-crimson));
+}
+:is(button, a).bg-crimson:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--button-bg, var(--color-crimson)) 78%, black);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--button-bg, var(--color-crimson)) 22%, transparent);
+}
+.action-button[data-variant='secondary'] {
+  color: var(--color-night);
+  background: var(--alternate-bg, var(--color-marigold));
+  border-color: var(--color-night);
+  box-shadow: var(--control-shadow);
+}
+.action-button[data-variant='secondary']:enabled:hover {
+  background: color-mix(in srgb, var(--alternate-bg, var(--color-marigold)) 80%, white);
+}
+.action-button[data-variant='danger']:enabled:hover {
+  background: #fff1ef;
+}
+button:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+button[aria-busy='true'] {
+  cursor: progress;
+}
+:is(button, a).underline {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+button.underline {
+  color: var(--color-crimson-deep);
+  font-weight: 600;
+}
+button.underline:hover {
+  text-decoration-thickness: 2px;
+}
+:where(main, dialog) :where(article, section, form, div, li, a).border-line.border {
+  border-radius: var(--radius-md);
+  background-color: var(--color-page);
+  box-shadow: var(--panel-shadow);
+}
+main :is(a, article, li).border.border-line:has(a:hover),
+main a.border.border-line:hover {
+  border-color: var(--color-crimson);
+}
+main :is(form, section).bg-surface-subtle {
+  background-color: var(--color-page);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--panel-shadow);
+}
+main details > summary {
+  color: var(--color-crimson-deep);
+  font-weight: 600;
+}
+main details > summary::marker {
+  color: var(--color-crimson);
+}
+main details[open] > summary {
+  margin-bottom: 0.5rem;
+}
+main :where(table) {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+main thead {
+  background: var(--color-surface-sunken);
+  color: var(--color-ink);
+}
+main table :is(th, td) {
+  padding: 0.88rem 1rem;
+}
+main tbody tr {
+  border-bottom: 1px solid var(--color-line);
+}
+main tbody tr:hover {
+  background-color: var(--color-crimson-wash);
+}
+dialog[open] {
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-overlay);
+}
+dialog::backdrop {
+  background: rgb(10 30 45 / 58%);
+  backdrop-filter: blur(3px);
+}
+:where(main, dialog) :where([role='alert']).border {
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+}
+:where(main, dialog) :where(h1, h2, h3, section, [id]) {
+  scroll-margin-top: 1rem;
+}
+.bg-night :focus-visible {
+  outline-color: var(--color-marigold);
+}
+@media (forced-colors: active) {
+  select:not([multiple], [size]) {
+    appearance: auto;
+    background-image: none;
+  }
+}
+.entry-page {
+  background-image:
+    linear-gradient(162deg, var(--color-crimson-wash), transparent 45%),
+    linear-gradient(20deg, var(--color-surface-sunken), transparent 55%);
+}
+.entry-page main {
+  box-shadow: var(--shadow-overlay);
+}
+.entry-page button[type='submit'] {
+  width: 100%;
+  min-height: 48px;
+}
+aside.bg-night {
+  scrollbar-color: #648292 transparent;
+  scrollbar-width: thin;
+}
+aside.bg-night nav {
+  min-width: 0;
+}
+aside.bg-night nav ul {
+  scrollbar-width: thin;
+}
+aside.bg-night nav a:focus-visible {
+  outline-offset: -3px;
+}
+main > h1 {
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+}
+main :where(form, article, section) {
+  min-width: 0;
+}
+main table {
+  width: 100%;
+}
+main table thead th {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.site-footer {
+  margin-top: auto;
+  padding: 1.1rem 1.5rem;
+  background: var(--footer-bg, var(--color-night));
+  color: var(--color-night-text);
+  font-size: 0.95rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-top: 3px solid var(--color-marigold);
+}
+
+.overview-banner {
+  background: var(--hero-bg, var(--color-night));
+  color: var(--color-night-text);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: var(--radius-md);
+  border-bottom: 4px solid var(--color-marigold);
+  overflow-wrap: anywhere;
+}
+
+.staff-workspace > main {
+  width: 100%;
+  margin-inline: auto;
+  padding-block: clamp(1rem, 2vw, 1.75rem);
+}
+
+.staff-workspace > .overview-page {
+  max-width: none;
+}
+
+.overview-banner {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+/* User appearance affects the app surfaces while the palette still controls branding and buttons. */
+:root[data-color-mode='dark'],
+:root[data-color-mode='dark'] .theme-preview {
+  color-scheme: dark;
+  --color-page: var(--dark-page, #162733) !important;
+  --color-surface-subtle: var(--dark-background, #101d27) !important;
+  --color-surface-sunken: color-mix(in srgb, var(--dark-page, #162733) 90%, white) !important;
+  --color-line: #3b5262 !important;
+  --color-line-strong: #8099ab !important;
+  --color-ink: var(--dark-text, #eef6fc) !important;
+  --color-muted: #b7cbd9 !important;
+  --color-crimson-deep: var(--dark-accent, #bde5e2) !important;
+  --color-crimson-wash: color-mix(in srgb, var(--color-crimson) 30%, #192a37) !important;
+  --field-bg: var(--dark-field, #14242f) !important;
+  --field-focus: var(--dark-focus, #bde5e2) !important;
+  --color-success: #83ddaa;
+  --color-warning: #ffd188;
+  --color-danger: #ff9d9d;
+  --color-info: #98d4ff;
+}
+
+:root[data-color-mode='dark'] input[aria-invalid='true'],
+:root[data-color-mode='dark'] select[aria-invalid='true'],
+:root[data-color-mode='dark'] textarea[aria-invalid='true'],
+:root[data-color-mode='dark'] [class~='bg-[#fff1ef]'] {
+  background-color: #402633;
+}
+
+:root[data-color-mode='dark'] :is(button, a).bg-crimson:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--button-bg, var(--color-crimson)) 78%, black);
+}
+
+:root[data-color-mode='dark'] :focus-visible {
+  outline-color: var(--field-focus);
+}
+
+:root[data-color-mode='dark'] .action-button[data-variant='danger']:enabled:hover {
+  background: #402633;
+}
+
+:root[data-color-mode='dark'] button.bg-danger {
+  background-color: #a32a39;
+}
+
+:root[data-color-mode='dark']
+  :is(.text-crimson, .hover\:text-crimson:hover, .group:hover .group-hover\:text-crimson) {
+  color: var(--dark-accent, #bde5e2);
+}
+
+/* Switch foreground and background colors together to avoid a low-contrast intermediate frame. */
+:root[data-color-mode='dark'] :is(a, button, summary, input, select, textarea) {
+  transition-property: box-shadow;
+}
+
+.offline-map.leaflet-container {
+  background: var(--color-surface-subtle);
+}
+
+.offline-map .leaflet-bar a {
+  transition-property: box-shadow;
+  background: var(--color-page);
+  border-bottom-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.offline-map .leaflet-bar a:is(:hover, :focus-visible) {
+  background: var(--color-surface-sunken);
+}
+
+.offline-map .leaflet-bar a.leaflet-disabled {
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+}
+
+.offline-map .leaflet-tooltip {
+  background: var(--color-page);
+  border-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+.offline-map .leaflet-tooltip-top::before {
+  border-top-color: var(--color-page);
+}
+
+.offline-map .leaflet-tooltip-right::before {
+  border-right-color: var(--color-page);
+}
+
+.offline-map .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--color-page);
+}
+
+.offline-map .leaflet-tooltip-left::before {
+  border-left-color: var(--color-page);
+}
