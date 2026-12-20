@@ -121,3 +121,44 @@ test('maintenance closes the public site, allows a signed preview and reopens', 
   await visitor.getByRole('button', { name: 'Try again' }).click();
   await expect(visitor.getByRole('heading', { name: 'Service status' })).toBeVisible();
 });
+
+// This changes a site-wide setting, so run it serially against the dedicated E2E API.
+test('staff can close and reopen public rider registration', async ({ page, context }, info) => {
+  test.skip(
+    process.env.E2E_REGISTRATION !== '1' || info.project.name !== 'chromium',
+    'Requires exclusive E2E database access and the rider preview',
+  );
+  const f = staffSet(info);
+  await signIn(page, f.admin, f.password, f.admin.recoveryCodes[8]);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('link', { name: 'Rider registration', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Rider registration' });
+  const open = section.getByRole('radio', { name: /^Open/ });
+  const closed = section.getByRole('radio', { name: /^Closed/ });
+  await expect(open).toBeVisible();
+  const wasOpen = await open.isChecked();
+  const visitor = await context.newPage();
+  const registrationUrl = 'http://localhost:4273/sign-up';
+
+  async function save(next: boolean) {
+    await (next ? open : closed).check();
+    await section.getByRole('button', { name: 'Save changes' }).click();
+    await expect(section.getByRole('status')).toHaveText('Saved.');
+  }
+
+  try {
+    await save(false);
+    await visitor.goto(registrationUrl);
+    await expect(visitor.getByText('Registration is currently closed.')).toBeVisible();
+    await expect(visitor.getByRole('link', { name: 'Create an account', exact: true })).toHaveCount(0);
+    await expect(visitor.getByLabel('Email address')).toHaveCount(0);
+
+    await save(true);
+    await visitor.reload();
+    await expect(visitor.getByLabel('Email address')).toBeVisible();
+    await expect(visitor.getByRole('link', { name: 'Create an account', exact: true })).toBeVisible();
+  } finally {
+    await save(wasOpen);
+    await visitor.close();
+  }
+});

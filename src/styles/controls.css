@@ -411,3 +411,45 @@ main table thead th {
 :root[data-color-mode='dark'] :is(a, button, summary, input, select, textarea) {
   transition-property: box-shadow;
 }
+
+.offline-map.leaflet-container {
+  background: var(--color-surface-subtle);
+}
+
+.offline-map .leaflet-bar a {
+  transition-property: box-shadow;
+  background: var(--color-page);
+  border-bottom-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.offline-map .leaflet-bar a:is(:hover, :focus-visible) {
+  background: var(--color-surface-sunken);
+}
+
+.offline-map .leaflet-bar a.leaflet-disabled {
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+}
+
+.offline-map .leaflet-tooltip {
+  background: var(--color-page);
+  border-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+.offline-map .leaflet-tooltip-top::before {
+  border-top-color: var(--color-page);
+}
+
+.offline-map .leaflet-tooltip-right::before {
+  border-right-color: var(--color-page);
+}
+
+.offline-map .leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--color-page);
+}
+
+.offline-map .leaflet-tooltip-left::before {
+  border-left-color: var(--color-page);
+}
